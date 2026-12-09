@@ -1,31 +1,55 @@
 # Personal Portfolio Website
 
-A static personal portfolio built with plain HTML, CSS and JavaScript (no frameworks) for SITE 1101.
+My personal portfolio website, built for the SITE 1101 class project. It introduces me, my education and qualifications, and the projects I have worked on.
 
-Repository: https://github.com/cpismayilmmdv/cpismayilmmdv.github.io
+- **Live site:** https://cpismayilmmdv.github.io
+- **Repository:** https://github.com/cpismayilmmdv/cpismayilmmdv.github.io
 
 ## Pages
 
-- `index.html` - Home
-- `about.html` - About
-- `projects.html` - Projects
+| Page | File | Content |
+| --- | --- | --- |
+| Home | `index.html` | Short introduction and three focus areas: Computer Science & AI, Competitive Programming, ICPC |
+| About | `about.html` | Background, Education, Qualifications (NOI, ICPC, IELTS) and Activities |
+| Projects | `projects.html` | Project cards, each with a title, short description and image |
 
-## Structure
+Every page has the same navigation bar (Home, About, Projects) and the same footer, which has a GitHub icon linking to this repository.
+
+## Folder structure
 
 ```
 .
-├── index.html
-├── about.html
-├── projects.html
-├── css/style.css     # all styles (variables at the top)
-├── js/main.js        # mobile menu, active nav link, footer year
-└── images/           # profile photo and project screenshots
+├── index.html            # Home page
+├── about.html            # About page
+├── projects.html         # Projects page
+├── css/
+│   └── style.css         # Shared styles (color variables at the top)
+├── js/
+│   └── main.js           # Shared behavior: mobile menu, active nav link, footer year
+├── images/
+│   ├── profile-placeholder.svg
+│   └── projects/         # Project images
+│       └── project-placeholder.svg
+└── README.md
 ```
+
+## Technologies
+
+- HTML5
+- CSS3 (Flexbox, Grid, custom properties, media queries for the responsive layout)
+- JavaScript (no frameworks or libraries)
+- GitHub Pages for hosting
 
 ## Run locally
 
-Open `index.html` in a browser, or use the VS Code Live Server extension.
+1. Clone the repository:
+   ```
+   git clone https://github.com/cpismayilmmdv/cpismayilmmdv.github.io.git
+   ```
+2. Open `index.html` in a browser, or open the folder in VS Code and use the Live Server extension.
 
-## Customize
+No build step or installation is needed.
 
-Replace the "Write ... here" placeholder text and the images in `images/`.
+## Adding a project
+
+In `projects.html`, copy one `<article class="card project-card">` block, paste it at the end of the grid, and change the title, description and image. Put the image in `images/projects/` with a lowercase name and no spaces.

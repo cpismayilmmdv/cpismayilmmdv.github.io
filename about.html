@@ -9,6 +9,7 @@
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <!-- Navigation bar: keep identical on every page -->
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
       <a href="index.html" class="logo">Ismayil<span>.</span></a>
@@ -24,51 +25,89 @@
   </header>
 
   <main>
+    <!-- Page title -->
     <section class="page-header">
       <div class="container">
         <h1>About Me</h1>
-        <p class="lead">A short subtitle about who you are goes here.</p>
+        <p class="lead">Computer Science student at ADA University, Azerbaijan.</p>
       </div>
     </section>
 
+    <!-- Background -->
     <section class="section">
       <div class="container about-grid">
+        <!-- TODO: replace with my photo (e.g. images/profile.jpg) -->
         <img src="images/profile-placeholder.svg" alt="Profile photo" class="about-image">
         <div class="about-text">
-          <h2>My Story</h2>
-          <p>Write a paragraph about your background, your university and your major here.</p>
-          <p>Write a paragraph about your interests, goals and what motivates you here.</p>
+          <h2>Background</h2>
+          <p>I'm a first-year Computer Science student at ADA University in Azerbaijan.</p>
+          <p>I'm interested in artificial intelligence and want to work in that field. I also do competitive programming.</p>
+          <!-- TODO: add more about my background -->
         </div>
       </div>
     </section>
 
+    <!-- Education -->
     <section class="section section-alt">
-      <div class="container">
-        <h2 class="section-title">Skills</h2>
-        <ul class="skill-list">
-          <li>Skill 1</li>
-          <li>Skill 2</li>
-          <li>Skill 3</li>
-          <li>Skill 4</li>
-          <li>Skill 5</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section">
       <div class="container">
         <h2 class="section-title">Education</h2>
         <div class="timeline">
           <div class="timeline-item">
-            <span class="timeline-date">Year - Year</span>
-            <h3>University Name</h3>
-            <p>Degree and major go here.</p>
+            <!-- TODO: add start and expected graduation years -->
+            <span class="timeline-date">Current</span>
+            <h3>ADA University, Azerbaijan</h3>
+            <p>Computer Science, first year</p>
           </div>
+          <!-- TODO: add high school (name and years) -->
         </div>
+      </div>
+    </section>
+
+    <!-- Qualifications -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Qualifications</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>National Olympiad in Informatics (NOI)</h3>
+            <ul class="fact-list">
+              <li><span>Silver</span> 2023/24 (9th grade)</li>
+              <li><span>Silver</span> 2024/25 (10th grade)</li>
+              <li><span>Bronze</span> 2025/26 (11th grade)</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>ICPC</h3>
+            <p>Qualified for the ICPC semifinal this year, representing ADA University.</p>
+          </article>
+          <article class="card">
+            <h3>IELTS</h3>
+            <ul class="fact-list">
+              <li><span>Overall</span> 7.0</li>
+              <li><span>Reading</span> 7.5</li>
+              <li><span>Listening</span> 7.5</li>
+              <li><span>Speaking</span> 7.0</li>
+              <li><span>Writing</span> 6.0</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activities -->
+    <section class="section section-alt">
+      <div class="container content-narrow">
+        <h2 class="section-title">Activities</h2>
+        <article class="card">
+          <h3>Competitive Programming</h3>
+          <p>I do competitive programming, including the National Olympiad in Informatics (NOI) and ICPC.</p>
+        </article>
+        <!-- TODO: add other activities -->
       </div>
     </section>
   </main>
 
+  <!-- Footer with GitHub link: keep identical on every page -->
   <footer class="site-footer">
     <div class="container footer-content">
       <p>&copy; <span id="year"></span> Ismayil Mammadov</p>
