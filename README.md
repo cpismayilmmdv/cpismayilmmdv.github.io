@@ -10,8 +10,8 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Page | File | Content |
 | --- | --- | --- |
 | Home | `index.html` | Short introduction and three focus areas: Computer Science & AI, Competitive Programming, ICPC |
-| About | `about.html` | Background, Education, Qualifications (NOI, ICPC, IELTS) and Activities |
-| Projects | `projects.html` | Project cards, each with a title, short description and image |
+| About | `about.html` | Background, Education, Qualifications (NOI, ICPC, IELTS), Skills and Activities |
+| Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
 
 Every page has the same navigation bar (Home, About, Projects) and the same footer, which has a GitHub icon linking to this repository.
 
@@ -52,4 +52,4 @@ No build step or installation is needed.
 
 ## Adding a project
 
-In `projects.html`, copy one `<article class="card project-card">` block, paste it at the end of the grid, and change the title, description and image. Put the image in `images/projects/` with a lowercase name and no spaces.
+In `projects.html`, copy one `<article class="card project-card">` block and paste it at the end of the grid. Change the title, description, links and image (put it in `images/projects/` with a lowercase name and no spaces; if the file is missing, the placeholder is shown instead). The `details` list is optional, and the `card-actions` area can hold any buttons, for example "View live site" and "View repository".

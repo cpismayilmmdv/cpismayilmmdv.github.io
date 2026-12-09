@@ -34,33 +34,73 @@
     </section>
 
     <!-- Project cards
-         To add a project: copy one <article> block below, paste it at the end
-         of the grid, and change the title, description and image.
-         Put project images in images/projects/ (lowercase, no spaces). -->
+         To add a project: copy one <article> block below and paste it at the end of the grid.
+         - Image: put it in images/projects/ (lowercase, no spaces). If the file is missing,
+           onerror swaps in the placeholder so the card never looks broken.
+         - Details: the <dl class="details"> list is optional; delete it if not needed.
+         - Buttons: the .card-actions block can hold any links, e.g.
+             <a href="..." class="btn btn-primary btn-small" target="_blank" rel="noopener">View live site</a>
+             <a href="..." class="btn btn-outline btn-small" target="_blank" rel="noopener">View repository</a> -->
     <section class="section">
       <div class="container">
         <div class="card-grid">
           <article class="card project-card">
-            <img src="images/projects/project-placeholder.svg" alt="Project 1">
+            <a href="https://www.youtube.com/watch?v=bV412evQaZY&amp;t=2s" class="project-image" target="_blank" rel="noopener">
+              <img src="images/projects/project1.jpg" alt="Logic gates project: AND, OR and NOT gates built with transistors on a breadboard"
+                   onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+            </a>
             <div class="card-body">
-              <h3>Project 1</h3>
-              <p class="todo">TODO: add a short description of this project.</p>
+              <span class="badge">Team project</span>
+              <h3>Project 1: Logic Gates</h3>
+              <p>Our team (Team 70) built three basic logic gates, AND, OR and NOT, using transistors on a breadboard.</p>
+              <div class="card-actions">
+                <a href="https://www.youtube.com/watch?v=bV412evQaZY&amp;t=2s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
             </div>
           </article>
 
           <article class="card project-card">
-            <img src="images/projects/project-placeholder.svg" alt="Project 2: Hour of Code">
+            <a href="https://www.youtube.com/watch?v=wITis4LL4bo&amp;t=2s" class="project-image" target="_blank" rel="noopener">
+              <img src="images/projects/project2.jpg" alt="Hour of Code session at Zangilan District Secondary School No. 19"
+                   onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+            </a>
             <div class="card-body">
+              <span class="badge">Team project</span>
               <h3>Project 2: Hour of Code</h3>
-              <p class="todo">TODO: add a short description of this project.</p>
+              <p>Part of Hour of Code, also called Hour of AI. Our team taught 15 participants how to create small AI-based games.</p>
+              <dl class="details">
+                <div>
+                  <dt>Date</dt>
+                  <dd>27.11.2026</dd>
+                </div>
+                <div>
+                  <dt>Community</dt>
+                  <dd>Zangilan District Secondary School No. 19</dd>
+                </div>
+                <div>
+                  <dt>Tools</dt>
+                  <dd>Microsoft MakeCode, Hour of Code teaching materials</dd>
+                </div>
+              </dl>
+              <div class="card-actions">
+                <a href="https://www.youtube.com/watch?v=wITis4LL4bo&amp;t=2s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
             </div>
           </article>
 
           <article class="card project-card">
-            <img src="images/projects/project-placeholder.svg" alt="Project 3: Robotics">
+            <a href="https://www.youtube.com/watch?v=i8zaIebVzGY&amp;t=261s" class="project-image" target="_blank" rel="noopener">
+              <!-- img-right keeps the robot on the right side of the photo visible -->
+              <img src="images/projects/project3.jpg" alt="LEGO Mindstorms EV3 robot from the robotics project" class="img-right"
+                   onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+            </a>
             <div class="card-body">
+              <span class="badge">Team project</span>
               <h3>Project 3: Robotics</h3>
-              <p class="todo">TODO: add a short description of this project.</p>
+              <p>Our team wrote code that makes a LEGO Mindstorms EV3 robot follow a predefined pattern once the code is installed on the robot. We solved both the basic task and the more complex bonus pattern.</p>
+              <div class="card-actions">
+                <a href="https://www.youtube.com/watch?v=i8zaIebVzGY&amp;t=261s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+              </div>
             </div>
           </article>
         </div>
