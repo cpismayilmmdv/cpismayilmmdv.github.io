@@ -637,3 +637,77 @@ img {
     gap: 0;
   }
 }
+
+/* ==========================================================================
+   10. About page: Qualifications grid, ICPC card parts and Activities list
+   ========================================================================== */
+
+/* All 4 cards in one row on desktop, equal height (grid rows stretch).
+   Slightly smaller padding and gap keep text readable in the narrower cards. */
+.qual-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.qual-grid > .card {
+  padding: 1.5rem 1.25rem;
+}
+
+/* Label/value rows in the narrow cards: keep a gap, label on one line,
+   value right-aligned if it has to wrap */
+.qual-grid .fact-list li {
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.qual-grid .fact-list span {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Labeled parts inside one card (ICPC: Semifinal, Summer camp) */
+.card-part + .card-part {
+  margin-top: 0.75rem;
+}
+
+.card-part h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.card-part p {
+  margin: 0;
+}
+
+/* Bulleted list inside a card, with indigo markers */
+.bullet-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.bullet-list li {
+  padding: 0.2rem 0;
+}
+
+.bullet-list li::marker {
+  color: var(--color-primary);
+}
+
+/* Tablet: 2 columns (two rows of two) */
+@media (max-width: 1024px) {
+  .qual-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 600px) {
+  .qual-grid {
+    grid-template-columns: 1fr;
+  }
+}
