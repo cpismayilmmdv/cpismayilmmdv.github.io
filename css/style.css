@@ -502,21 +502,6 @@ img {
 /* ==========================================================================
    7. About page
    ========================================================================== */
-.about-grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  align-items: center;
-  gap: 3rem;
-}
-
-.about-image {
-  width: 100%;
-  max-width: 300px;
-  justify-self: center;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
 .timeline {
   max-width: 640px;
   margin: 0 auto;
@@ -605,8 +590,7 @@ img {
     padding: 3rem 0;
   }
 
-  .hero-content,
-  .about-grid {
+  .hero-content {
     grid-template-columns: 1fr;
     text-align: center;
   }
