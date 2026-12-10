@@ -10,7 +10,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Page | File | Content |
 | --- | --- | --- |
 | Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
-| About | `about.html` | Background, Education, Qualifications (NOI, ICPC, IELTS), Skills and Activities |
+| About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
 
 Every page has the same navigation bar (Home, About, Projects) and the same footer, which has a GitHub icon linking to this repository.
@@ -25,10 +25,12 @@ Every page has the same navigation bar (Home, About, Projects) and the same foot
 ├── css/
 │   └── style.css         # Shared styles (color variables at the top)
 ├── js/
-│   └── main.js           # Shared behavior: mobile menu, active nav link, footer year
+│   ├── main.js           # Shared behavior: mobile menu, active nav link, footer year
+│   └── lightbox.js       # Certificate lightbox, loaded only on about.html
 ├── images/
 │   ├── profile-placeholder.svg
-│   └── projects/         # Project images
+│   ├── icpc/             # ICPC certificate images (Azerbaijan Qualification and Regional Contest)
+│   └── projects/         # Project images (project1.jpg, project2.jpg, project3.jpg)
 │       └── project-placeholder.svg
 └── README.md
 ```
@@ -49,6 +51,10 @@ Every page has the same navigation bar (Home, About, Projects) and the same foot
 2. Open `index.html` in a browser, or open the folder in VS Code and use the Live Server extension.
 
 No build step or installation is needed.
+
+## ICPC certificate lightbox
+
+On the About page, each certificate in the ICPC section is a link to its full-size image in `images/icpc/`. `js/lightbox.js` opens it in a lightbox instead, with previous/next buttons, a close button, the arrow keys, Escape, a click on the dark background, and swiping on touch screens. Without JavaScript, the links still open the images.
 
 ## Adding a project
 

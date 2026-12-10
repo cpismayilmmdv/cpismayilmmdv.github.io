@@ -639,48 +639,27 @@ img {
 }
 
 /* ==========================================================================
-   10. About page: Qualifications grid, ICPC card parts and Activities list
+   10. About page: Qualifications grid and Activities list
    ========================================================================== */
 
-/* All 4 cards in one row on desktop, equal height (grid rows stretch).
-   Slightly smaller padding and gap keep text readable in the narrower cards. */
+/* 3 equal cards in one row on desktop (NOI, IELTS, olympiad camps);
+   cards in a row share the same height (grid rows stretch). */
 .qual-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
 }
 
-.qual-grid > .card {
-  padding: 1.5rem 1.25rem;
-}
-
-/* Label/value rows in the narrow cards: keep a gap, label on one line,
+/* Label/value rows: keep a gap, label on one line,
    value right-aligned if it has to wrap */
 .qual-grid .fact-list li {
   gap: 0.5rem;
-  font-size: 0.9rem;
   text-align: right;
 }
 
 .qual-grid .fact-list span {
   text-align: left;
   white-space: nowrap;
-}
-
-/* Labeled parts inside one card (ICPC: Semifinal, Summer camp) */
-.card-part + .card-part {
-  margin-top: 0.75rem;
-}
-
-.card-part h4 {
-  margin: 0 0 0.2rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-primary-dark);
-}
-
-.card-part p {
-  margin: 0;
 }
 
 /* Bulleted list inside a card, with indigo markers */
@@ -698,10 +677,19 @@ img {
   color: var(--color-primary);
 }
 
-/* Tablet: 2 columns (two rows of two) */
-@media (max-width: 1024px) {
+/* Tablet: 2 columns. The grid has 4 tracks and each card spans 2,
+   so an odd last card can start at track 2 and sit centered. */
+@media (max-width: 900px) {
   .qual-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .qual-grid > .card {
+    grid-column: span 2;
+  }
+
+  .qual-grid > .card:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
   }
 }
 
@@ -709,5 +697,201 @@ img {
 @media (max-width: 600px) {
   .qual-grid {
     grid-template-columns: 1fr;
+  }
+
+  .qual-grid > .card,
+  .qual-grid > .card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* ==========================================================================
+   11. About page: ICPC section, certificate gallery and lightbox
+   ========================================================================== */
+
+/* Centered intro line under a section title */
+.section-intro {
+  max-width: 720px;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Small "Summer camp" card, centered */
+.icpc-camp {
+  max-width: 720px;
+  margin: 0 auto 3rem;
+}
+
+.icpc-camp p {
+  margin: 0;
+}
+
+/* One group of certificates with its own heading */
+.cert-group + .cert-group {
+  margin-top: 3rem;
+}
+
+.cert-group-title {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+/* 4 cards per row on desktop; a shorter row (Regional: 2 cards) is centered */
+.cert-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+/* Certificate card: reuses .card (border, shadow, hover lift) */
+.cert-card {
+  flex: 0 1 calc((100% - 4.5rem) / 4);
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0.75rem 1rem;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.cert-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.cert-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1521 / 1075;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.12);
+  margin-bottom: 0.75rem;
+}
+
+.cert-award {
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.cert-contest {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* ---- Lightbox (built by js/lightbox.js) ---- */
+body.lightbox-open {
+  overflow: hidden;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.9);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Largest size that fits the screen, keeping the 1521:1075 ratio.
+   9rem of width is left for the side buttons, 5rem of height for the caption.
+   (The dvh line is used where supported; vh is the fallback.) */
+.lightbox-img {
+  width: min(calc(100vw - 9rem), calc((100vh - 5rem) * 1521 / 1075));
+  width: min(calc(100vw - 9rem), calc((100dvh - 5rem) * 1521 / 1075));
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-caption {
+  margin-top: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+}
+
+.lightbox-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.lightbox-btn:hover,
+.lightbox-btn:focus-visible {
+  background: var(--color-primary);
+}
+
+.lightbox-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lightbox-close {
+  top: 1rem;
+  right: 1rem;
+}
+
+.lightbox-prev {
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-next {
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Tablet: 2 certificate cards per row */
+@media (max-width: 900px) {
+  .cert-card {
+    flex-basis: calc((100% - 1.5rem) / 2);
+  }
+}
+
+/* Mobile: 1 card per row; lightbox arrows move to the bottom corners */
+@media (max-width: 600px) {
+  .cert-card {
+    flex-basis: 100%;
+  }
+
+  .lightbox-prev,
+  .lightbox-next {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+  }
+
+  /* Buttons are below the image here, so use the full width */
+  .lightbox-img {
+    width: min(calc(100vw - 2rem), calc((100vh - 10rem) * 1521 / 1075));
+    width: min(calc(100vw - 2rem), calc((100dvh - 10rem) * 1521 / 1075));
   }
 }
