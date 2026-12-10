@@ -9,7 +9,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 
 | Page | File | Content |
 | --- | --- | --- |
-| Home | `index.html` | Short introduction and three focus areas: Computer Science & AI, Competitive Programming, ICPC |
+| Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
 | About | `about.html` | Background, Education, Qualifications (NOI, ICPC, IELTS), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
 
