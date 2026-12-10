@@ -10,7 +10,19 @@
   --color-bg: #ffffff;
   --color-bg-alt: #f8fafc;
   --color-border: #e5e7eb;
-  --color-dark: #111827;
+
+  /* Role-based colors, so the dark theme (section 12) can override each one */
+  --color-heading: #111827;               /* headings, logo, strong labels */
+  --color-surface: #ffffff;               /* cards and other raised surfaces */
+  --color-on-primary: #ffffff;            /* text on primary-colored buttons */
+  --color-header-bg: rgba(255, 255, 255, 0.92);
+  --color-footer-bg: #111827;
+  --color-footer-text: #d1d5db;
+  --color-footer-text-hover: #ffffff;
+  --color-lightbox-overlay: rgba(17, 24, 39, 0.9);
+  --color-lightbox-text: #ffffff;
+  --color-lightbox-btn-bg: rgba(255, 255, 255, 0.15);
+  --shadow-image: 0 2px 8px rgba(17, 24, 39, 0.12);
 
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   --radius: 12px;
@@ -50,7 +62,7 @@ h2,
 h3 {
   line-height: 1.2;
   margin: 0 0 0.75rem;
-  color: var(--color-dark);
+  color: var(--color-heading);
 }
 
 h1 { font-size: clamp(2rem, 5vw, 3rem); }
@@ -90,7 +102,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--color-header-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -105,7 +117,7 @@ img {
 .logo {
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--color-dark);
+  color: var(--color-heading);
 }
 
 .logo span {
@@ -116,7 +128,7 @@ img {
   display: flex;
   gap: 0.5rem;
   list-style: none;
-  margin: 0;
+  margin: 0 0 0 auto; /* auto left margin pushes the links and theme button to the right */
   padding: 0;
 }
 
@@ -149,7 +161,7 @@ img {
 .nav-toggle span {
   width: 24px;
   height: 2px;
-  background: var(--color-dark);
+  background: var(--color-heading);
   transition: transform var(--transition), opacity var(--transition);
 }
 
@@ -182,7 +194,7 @@ img {
 
 .btn-primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .btn-primary:hover {
@@ -250,7 +262,7 @@ img {
   max-width: 320px;
   justify-self: center;
   border-radius: 50%;
-  border: 6px solid #fff;
+  border: 6px solid var(--color-surface);
   box-shadow: var(--shadow);
 }
 
@@ -273,7 +285,7 @@ img {
 
 .card {
   padding: 1.75rem;
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -566,8 +578,8 @@ img {
    ========================================================================== */
 .site-footer {
   padding: 1.75rem 0;
-  color: #d1d5db;
-  background: var(--color-dark);
+  color: var(--color-footer-text);
+  background: var(--color-footer-bg);
 }
 
 .footer-content {
@@ -583,12 +595,12 @@ img {
 
 .github-link {
   display: inline-flex;
-  color: #d1d5db;
+  color: var(--color-footer-text);
   transition: color var(--transition), transform var(--transition);
 }
 
 .github-link:hover {
-  color: #fff;
+  color: var(--color-footer-text-hover);
   transform: scale(1.1);
 }
 
@@ -607,7 +619,7 @@ img {
     right: 0;
     flex-direction: column;
     padding: 0.75rem 1.25rem 1.25rem;
-    background: var(--color-bg);
+    background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
     box-shadow: var(--shadow);
     display: none;
@@ -781,13 +793,13 @@ img {
   aspect-ratio: 1521 / 1075;
   object-fit: cover;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.12);
+  box-shadow: var(--shadow-image);
   margin-bottom: 0.75rem;
 }
 
 .cert-award {
   font-weight: 700;
-  color: var(--color-dark);
+  color: var(--color-heading);
 }
 
 .cert-contest {
@@ -808,7 +820,7 @@ body.lightbox-open {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(17, 24, 39, 0.9);
+  background: var(--color-lightbox-overlay);
 }
 
 .lightbox[hidden] {
@@ -836,7 +848,7 @@ body.lightbox-open {
 .lightbox-caption {
   margin-top: 0.75rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--color-lightbox-text);
   text-align: center;
 }
 
@@ -849,8 +861,8 @@ body.lightbox-open {
   height: 3rem;
   font-size: 2rem;
   line-height: 1;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.15);
+  color: var(--color-lightbox-text);
+  background: var(--color-lightbox-btn-bg);
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -860,10 +872,11 @@ body.lightbox-open {
 .lightbox-btn:hover,
 .lightbox-btn:focus-visible {
   background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .lightbox-btn:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-lightbox-text);
   outline-offset: 2px;
 }
 
@@ -908,5 +921,102 @@ body.lightbox-open {
   .lightbox-img {
     width: min(calc(100vw - 2rem), calc((100vh - 10rem) * 1521 / 1075));
     width: min(calc(100vw - 2rem), calc((100dvh - 10rem) * 1521 / 1075));
+  }
+}
+
+/* ==========================================================================
+   12. Light/dark theme (theme set on <html data-theme> by js/theme.js)
+   ========================================================================== */
+
+/* Dark palette: overrides the variables from section 1 */
+:root[data-theme="dark"] {
+  color-scheme: dark; /* dark scrollbars and form controls */
+
+  --color-primary: #818cf8;
+  --color-primary-dark: #a5b4fc;          /* hover color and text on tinted backgrounds */
+  --color-primary-light: rgba(99, 102, 241, 0.2);
+  --color-text: #e5e7eb;
+  --color-text-muted: #9ca3af;
+  --color-bg: #0f172a;
+  --color-bg-alt: #111827;
+  --color-border: #334155;
+
+  --color-heading: #f3f4f6;
+  --color-surface: #1e293b;
+  --color-on-primary: #0f172a;            /* dark text on the light indigo buttons */
+  --color-header-bg: rgba(15, 23, 42, 0.9);
+  --color-footer-bg: #020617;
+  --color-footer-text: #9ca3af;
+  --color-footer-text-hover: #ffffff;
+  --color-lightbox-overlay: rgba(2, 6, 23, 0.92);
+
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-image: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Theme switch button in the navbar.
+   The moon shows in light mode, the sun in dark mode. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 0.5rem;
+  padding: 0;
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.theme-toggle:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+/* Mobile: the button stays in the header bar, just left of the menu button */
+@media (max-width: 768px) {
+  .theme-toggle {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .nav-toggle {
+    order: 2;
+    margin-left: 0.5rem;
+  }
+}
+
+/* Smooth color change when switching themes (skipped if the visitor prefers reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .site-header,
+  .site-footer,
+  .page-header,
+  .section-alt {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .card {
+    transition: transform var(--transition), box-shadow var(--transition),
+      background-color 0.3s ease, border-color 0.3s ease;
   }
 }

@@ -13,7 +13,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
 
-Every page has the same navigation bar (Home, About, Projects) and the same footer, which has a GitHub icon linking to this repository.
+Every page has the same navigation bar (Home, About, Projects, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
 
 ## Folder structure
 
@@ -26,6 +26,7 @@ Every page has the same navigation bar (Home, About, Projects) and the same foot
 │   └── style.css         # Shared styles (color variables at the top)
 ├── js/
 │   ├── main.js           # Shared behavior: mobile menu, active nav link, footer year
+│   ├── theme.js          # Light/dark theme switch, loaded in <head> on every page
 │   └── lightbox.js       # Certificate lightbox, loaded only on about.html
 ├── images/
 │   ├── profile-placeholder.svg
@@ -51,6 +52,10 @@ Every page has the same navigation bar (Home, About, Projects) and the same foot
 2. Open `index.html` in a browser, or open the folder in VS Code and use the Live Server extension.
 
 No build step or installation is needed.
+
+## Light/dark theme
+
+The theme button in the navigation bar switches between a light and a dark color scheme. `js/theme.js` follows the visitor's system setting until they choose a theme, then remembers the choice in `localStorage`. It runs in `<head>`, so the theme is applied before the page is drawn. The dark colors are set in `css/style.css` by overriding the color variables under `[data-theme="dark"]`.
 
 ## ICPC certificate lightbox
 
