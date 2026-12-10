@@ -464,7 +464,8 @@ img {
 
 /* Small muted side note inside a card */
 .card .note {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   font-style: italic;
   margin-bottom: 0.75rem;
 }
