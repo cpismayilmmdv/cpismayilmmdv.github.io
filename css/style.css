@@ -388,15 +388,45 @@ img {
   gap: 1.5rem;
 }
 
+/* Each profile card is a link: keep normal text colors, show a pointer,
+   and keep the .card hover lift */
 .profile-card {
+  position: relative;
   padding: 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-/* Platform name with an optional username line under it */
+.profile-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Small decorative arrow in the top-right corner */
+.profile-arrow {
+  position: absolute;
+  top: 1rem;
+  right: 1.1rem;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  transition: color var(--transition), transform var(--transition);
+}
+
+.profile-card:hover .profile-arrow,
+.profile-card:focus-visible .profile-arrow {
+  color: var(--color-primary);
+  transform: translate(2px, -2px);
+}
+
+/* Platform name with an optional username line under it
+   (right padding keeps long names clear of the arrow) */
 .profile-head {
   margin-bottom: 0.6rem;
+  padding-right: 1.5rem;
 }
 
 .profile-head h3 {

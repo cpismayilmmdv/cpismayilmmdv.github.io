@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Personal portfolio of Ismayil Mammadov">
   <title>Home | Ismayil Mammadov</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -65,7 +65,8 @@
     </section>
 
     <!-- Competitive programming profiles
-         To add a platform: copy one <article> block.
+         Each card is a link to the profile (opens in a new tab).
+         To add a platform: copy one <a class="card profile-card"> block and change its href and aria-label.
          - .username line is optional (leave it out if there is no username).
          - Each row in .fact-list is "<span>Label</span> value"; add class="stacked" for long values.
          - .note is an optional small italic remark. -->
@@ -73,7 +74,8 @@
       <div class="container">
         <h2 class="section-title">Competitive programming profiles</h2>
         <div class="profile-grid">
-          <article class="card profile-card">
+          <a href="https://codeforces.com/profile/cpismayilmmdv985" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open Codeforces profile (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>Codeforces</h3>
               <p class="username">cpismayilmmdv985</p>
@@ -84,12 +86,10 @@
               <li><span>Max rating</span> 1530 (Specialist)</li>
             </ul>
             <p class="note">This is my older account, which I used while preparing for the NOI and international olympiads.</p>
-            <div class="card-actions">
-              <a href="https://codeforces.com/profile/cpismayilmmdv985" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">View profile</a>
-            </div>
-          </article>
+          </a>
 
-          <article class="card profile-card">
+          <a href="https://atcoder.jp/users/cpismayilmmdv985" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open AtCoder profile (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>AtCoder</h3>
               <p class="username">cpismayilmmdv985</p>
@@ -98,12 +98,10 @@
               <li><span>Solved</span> 220 problems</li>
             </ul>
             <p class="note">I mostly take part in virtual contests on AtCoder.</p>
-            <div class="card-actions">
-              <a href="https://atcoder.jp/users/cpismayilmmdv985" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">View profile</a>
-            </div>
-          </article>
+          </a>
 
-          <article class="card profile-card">
+          <a href="https://cses.fi/problemset/user/248975" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open CSES profile (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>CSES</h3>
             </div>
@@ -112,12 +110,10 @@
               <li class="stacked"><span>Fully solved topics</span> Introductory Problems, Sorting and Searching, Dynamic Programming</li>
             </ul>
             <p class="note">A few problems are left in Graph Algorithms, Range Queries, Tree Algorithms, Sliding Window Problems and other topics.</p>
-            <div class="card-actions">
-              <a href="https://cses.fi/problemset/user/248975" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">View profile</a>
-            </div>
-          </article>
+          </a>
 
-          <article class="card profile-card">
+          <a href="https://eolymp.com/users/cpismayilmmdv985" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open Eolymp profile (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>Eolymp</h3>
               <p class="username">cpismayilmmdv985</p>
@@ -126,12 +122,10 @@
               <li><span>Rating</span> 1569 (Expert)</li>
               <li><span>Solved</span> 1058 problems</li>
             </ul>
-            <div class="card-actions">
-              <a href="https://eolymp.com/users/cpismayilmmdv985" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">View profile</a>
-            </div>
-          </article>
+          </a>
 
-          <article class="card profile-card">
+          <a href="https://oj.uz/profile/cpismayilmmdv985" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open oj.uz profile (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>oj.uz</h3>
               <p class="username">cpismayilmmdv985</p>
@@ -139,12 +133,10 @@
             <ul class="fact-list">
               <li><span>Solved</span> 30 problems from international olympiads</li>
             </ul>
-            <div class="card-actions">
-              <a href="https://oj.uz/profile/cpismayilmmdv985" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">View profile</a>
-            </div>
-          </article>
+          </a>
 
-          <article class="card profile-card">
+          <a href="https://usaco.org" class="card profile-card" target="_blank" rel="noopener noreferrer" aria-label="Open the USACO website (opens in a new tab)">
+            <span class="profile-arrow" aria-hidden="true">↗</span>
             <div class="profile-head">
               <h3>USACO (USA Computing Olympiad)</h3>
             </div>
@@ -152,10 +144,7 @@
               <li><span>Solved</span> Several problems</li>
               <li><span>Practiced</span> Topics from all sections</li>
             </ul>
-            <div class="card-actions">
-              <a href="https://usaco.org" class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer">Visit USACO</a>
-            </div>
-          </article>
+          </a>
         </div>
       </div>
     </section>
