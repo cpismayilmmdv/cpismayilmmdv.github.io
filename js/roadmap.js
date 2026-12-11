@@ -4,6 +4,7 @@
 // and builds the game around them: a start screen, a circuit track with the robot
 // "Bit", a HUD with progress and Previous/Next, keyboard/click/swipe controls,
 // achievement pop-ups and a "Show everything as a list" switch.
+// A button with class "rm-replay" inside a stage returns the game to Stage 1.
 //
 // To add or unlock a stage, only the HTML changes: add a <section data-stage>
 // (with data-title and data-achievement) or remove its data-locked="true".
@@ -20,6 +21,8 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const RUN_TIME = 700;          // ms for Bit to run between markers (matches the CSS)
   const TOAST_TIME = 3500;       // ms an achievement pop-up stays visible
+  const TOAST_MIN = 1500;        // ms it stays at least, when another pop-up is waiting
+  const TOAST_FADE = 400;        // ms of fade-out before the next one
   const SWIPE_MIN = 50;          // px of horizontal movement that counts as a swipe
 
   // ---- 1. Read the stages from the HTML ----
@@ -43,6 +46,12 @@
   let listMode = false;
   const visited = new Set();
   let runTimer = null;
+  let allCleared = false;        // "All stages cleared" is shown only once
+  const toastQueue = [];         // pop-ups wait their turn, so none is cut short
+  let toastBusy = false;
+  let toastShownAt = 0;
+  let toastLeaveTimer = null;
+  const openCount = stages.filter((s) => !s.locked).length;
 
   // ---- 3. Build the game UI ----
   const BIT_SVG = `
@@ -245,12 +254,40 @@
   }
 
   function showToast(text) {
+    toastQueue.push(text);
+    if (!toastBusy) showNextToast();
+    else scheduleToastLeave(); // the current pop-up may now leave sooner
+  }
+
+  function showNextToast() {
+    const text = toastQueue.shift();
+    if (text === undefined) {
+      toastBusy = false;
+      return;
+    }
+    toastBusy = true;
     const toast = document.createElement("p");
     toast.className = "rm-toast";
     toast.textContent = "Achievement unlocked: " + text;
     toastSlot.replaceChildren(toast);
-    setTimeout(() => toast.classList.add("is-leaving"), TOAST_TIME - 400);
-    setTimeout(() => toast.remove(), TOAST_TIME);
+    toastShownAt = Date.now();
+    scheduleToastLeave();
+  }
+
+  // A pop-up stays TOAST_TIME, or only TOAST_MIN when another one is waiting
+  function scheduleToastLeave() {
+    const toast = toastSlot.querySelector(".rm-toast:not(.is-leaving)");
+    if (!toast) return;
+    clearTimeout(toastLeaveTimer);
+    const stay = (toastQueue.length ? TOAST_MIN : TOAST_TIME) - TOAST_FADE;
+    const wait = Math.max(0, stay - (Date.now() - toastShownAt));
+    toastLeaveTimer = setTimeout(() => {
+      toast.classList.add("is-leaving");
+      setTimeout(() => {
+        toast.remove();
+        showNextToast();
+      }, TOAST_FADE);
+    }, wait);
   }
 
   // Go to a stage by index; locked stages only give a message
@@ -274,6 +311,10 @@
     updateTrack(previous);
     announce(`Stage ${s.number} / ${total}: ${s.title}`);
     if (firstVisit) showToast(s.achievement);
+    if (!allCleared && visited.size === openCount) {
+      allCleared = true;
+      showToast("All stages cleared");
+    }
     if (focus) focusStage(s);
   }
 
@@ -300,6 +341,23 @@
   prevBtn.addEventListener("click", () => goTo(nextOpen(current, -1)));
   nextBtn.addEventListener("click", () => goTo(nextOpen(current, 1)));
   markers.forEach((marker, i) => marker.addEventListener("click", () => goTo(i)));
+
+  // "Replay from the start": hidden without JavaScript, returns the game to the first open stage
+  root.querySelectorAll(".rm-replay").forEach((button) => {
+    const item = button.closest("[hidden]");
+    if (item) item.hidden = false;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      if (listMode) setListMode(false);
+      if (!started) {
+        start();
+        return;
+      }
+      const first = nextOpen(-1, 1);
+      if (first === current) focusStage(stages[first]);
+      else goTo(first);
+    });
+  });
 
   // Keyboard: ← → for previous/next, 1–9 to jump. Ignored while typing or with modifier keys.
   document.addEventListener("keydown", (event) => {

@@ -12,7 +12,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
 | About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
-| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages. Stages 1–3 (Boot, Memory, Workshop) show my introduction, background and projects; stages 4–6 are locked for now |
+| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button) |
 
 Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
 
@@ -76,14 +76,23 @@ On the About page, each certificate in the ICPC section is a link to its full-si
 
 ## RoadMap
 
+All six stages are open:
+
+1. **Boot:** my name, the introduction from the Home page and the profile photo
+2. **Memory:** the three Background paragraphs from the About page
+3. **Workshop:** the three project cards from the Projects page
+4. **Toolbox:** the Skills groups (Languages, Tools, Core skills) from the About page
+5. **Arena:** the NOI medals, the ICPC intro and summer camp (with a link to the certificates on the About page) and the six competitive programming profile cards from the Home page
+6. **Finish:** links to the GitHub repository and the Home, About and Projects pages, and a "Replay from the start" button
+
 Each stage is written in `roadmap.html` as a normal `<section>` with these attributes:
 
 - `data-stage`: the stage number (1, 2, 3, ...)
 - `data-title`: the short name shown on the track and in the progress bar
 - `data-achievement`: the text of the achievement shown on the first visit (optional)
-- `data-locked="true"`: shows the stage as a locked "Coming soon" marker
+- `data-locked="true"`: shows the stage as a locked "Coming soon" marker (no stage uses it now)
 
-`js/roadmap.js` reads every `[data-stage]` section and builds the game around them: a start screen, a progress bar, the track with one marker per stage and Bit the robot. It then shows one stage at a time. You can move with the Previous/Next buttons, the arrow keys, the number keys, a click on a marker, or a swipe on the track. To open a locked stage, fill in its content and remove `data-locked`. The page keeps no saved state. Without JavaScript, or after choosing "Show everything as a list", all stages are shown one after another.
+`js/roadmap.js` reads every `[data-stage]` section and builds the game around them: a start screen, a progress bar, the track with one marker per stage and Bit the robot. It then shows one stage at a time. You can move with the Previous/Next buttons, the arrow keys, the number keys, a click on a marker, or a swipe on the track. Each stage shows an achievement pop-up on the first visit, and one more ("All stages cleared") appears once all six have been reached. A button with the class `rm-replay` returns the game to Stage 1; it stays hidden without JavaScript. To lock a stage again, add `data-locked="true"`. The page keeps no saved state. Without JavaScript, or after choosing "Show everything as a list", all stages are shown one after another.
 
 ## Adding a project
 

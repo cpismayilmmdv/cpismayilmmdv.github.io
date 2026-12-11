@@ -1772,8 +1772,62 @@ body {
   border: 0;
 }
 
+/* ---- Stages 5 and 6: parts, sub-headings and closing links ---- */
+.roadmap-page .rm-part + .rm-part {
+  margin-top: 2rem;
+}
+
+.roadmap-page .rm-part-title {
+  margin-bottom: 1rem;
+}
+
+/* Card titles one level below a part title look like the usual card h3 */
+.roadmap-page .rm-stage h4 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+  color: var(--color-heading);
+}
+
+.roadmap-page .rm-stage .profile-head h4 {
+  margin: 0;
+}
+
+.roadmap-page .rm-stage .card > p:last-child {
+  margin-bottom: 0;
+}
+
+/* NOI medals: a compact card, label left and value right */
+.roadmap-page .rm-noi {
+  max-width: 420px;
+}
+
+.roadmap-page .rm-noi .fact-list li {
+  gap: 0.5rem;
+}
+
+/* The replay <button> matches the link buttons next to it */
+.roadmap-page .rm-finish-links button.btn {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.roadmap-page .rm-finish-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* ---- Phones: smaller track that always fits, larger tap targets ---- */
 @media (max-width: 600px) {
+  .roadmap-page .rm-finish-links .btn {
+    min-height: 44px;
+  }
+
   .roadmap-page .rm-stage,
   .roadmap-page .rm-play {
     padding: 1.25rem;
