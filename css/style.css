@@ -1958,6 +1958,7 @@ html.rmg-open .cursor-canvas {
 .rmg-hud {
   position: absolute;
   inset: 0;
+  z-index: 1; /* above the touch look area, so HUD buttons can be pressed */
   pointer-events: none;
 }
 
@@ -2098,8 +2099,73 @@ html.rmg-open .cursor-canvas {
   text-align: center;
 }
 
+/* ---- Hold to skip / Stop (auto-run) ---- */
+.rmg-auto-used {
+  color: var(--rmg-green);
+  border-color: var(--rmg-green);
+}
+
+.rmg-skip {
+  position: absolute;
+  top: 4rem;
+  right: 1rem;
+  min-width: 9.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem 0.7rem;
+  overflow: hidden;
+  background: var(--rmg-chip);
+  border: 2px solid var(--rmg-cyan);
+  border-radius: 8px;
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.rmg-skip:hover {
+  background: rgba(2, 6, 23, 0.9);
+}
+
+.rmg-skip.is-holding {
+  border-color: var(--rmg-green);
+  color: var(--rmg-green);
+}
+
+/* Progress bar along the bottom edge, filled over 3 seconds */
+.rmg-skip-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--rmg-green);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.rmg-stop {
+  border-color: var(--rmg-green);
+  color: var(--rmg-green);
+}
+
+/* Touch: a larger button above the action buttons (never over the joystick or them) */
+.rmg-is-touch .rmg-skip {
+  top: auto;
+  right: 1rem;
+  bottom: calc(3.5rem + 146px + 0.75rem);
+  width: 146px;
+  min-height: 60px;
+  font-size: 0.85rem;
+}
+
 .rmg-prompt[hidden],
 .rmg-lock-prompt[hidden],
+.rmg-skip[hidden],
+.rmg-auto-used[hidden],
 .rmg-dialog[hidden] {
   display: none;
 }
@@ -2357,6 +2423,11 @@ html.rmg-open .cursor-canvas {
 
   .rmg-touch-buttons {
     bottom: 2.5rem;
+  }
+
+  .rmg-is-touch .rmg-skip {
+    bottom: calc(2.5rem + 146px + 0.6rem);
+    min-height: 52px;
   }
 
   .rmg-stick {

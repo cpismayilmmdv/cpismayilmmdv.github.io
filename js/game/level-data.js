@@ -76,6 +76,50 @@ window.RoadmapGame.levelData = {
     { island: "memory", stage: 2, pos: [0, 8, -131], yaw: 0, stand: [0, 8, -129.2], checkpoint: "cp6" },
   ],
 
+  // Auto-run ("Hold to skip"): one safe route to each island, as waypoints.
+  // "via" says how Bit gets to that point from the one before:
+  //   run, jump (arc over a gap), vault, slide, climb (grab a ledge and climb up),
+  //   walljump (kick from wall to wall). Points are Bit's feet positions.
+  // The route ends next to the terminal of island "to" (its "stand" point is added by the engine).
+  autoRoutes: [
+    {
+      to: "memory",
+      points: [
+        { via: "run", pos: [0, 0, -6.5] },          // Boot, at the edge
+        { via: "jump", pos: [0, 0, -11.5] },        // a) easy hops
+        { via: "jump", pos: [1.2, 0, -16.5] },
+        { via: "jump", pos: [0, 1.4, -22] },
+        { via: "jump", pos: [0, 1.4, -27] },
+        { via: "run", pos: [0, 1.4, -34.8] },       // b) runway
+        { via: "jump", pos: [0, 1.4, -44] },        //    wide gap
+        { via: "run", pos: [0, 1.4, -48.1] },       // c) low block
+        { via: "vault", pos: [0, 1.4, -49.9] },
+        { via: "run", pos: [0, 1.4, -54.6] },       //    low beam
+        { via: "slide", pos: [0, 1.4, -57.6] },
+        { via: "run", pos: [0, 1.4, -61.9] },       // d) high ledge
+        { via: "climb", pos: [0, 4.3, -63] },
+        { via: "run", pos: [0, 4.3, -73] },         // e) between the two walls
+        { via: "walljump", pos: [-1, 5.8, -73] },
+        { via: "walljump", pos: [1, 7.5, -73] },
+        { via: "walljump", pos: [-1, 9.2, -73] },
+        { via: "jump", pos: [2, 10.3, -73] },       //    onto the right wall
+        { via: "run", pos: [1.8, 10.3, -75.6] },
+        { via: "run", pos: [1.8, 10.3, -83.7] },    // f) narrow beam
+        { via: "jump", pos: [1.8, 10.3, -88] },
+        { via: "run", pos: [1.8, 10.3, -93.7] },
+        { via: "jump", pos: [1.8, 9.6, -102.5] },   //    second wide gap
+        { via: "run", pos: [1.8, 9.6, -103.1] },
+        { via: "vault", pos: [1.8, 9.6, -104.9] },
+        { via: "run", pos: [1.8, 9.6, -107.2] },
+        { via: "slide", pos: [1.8, 9.6, -110] },
+        { via: "run", pos: [1.8, 9.6, -112.1] },
+        { via: "climb", pos: [1.8, 12.4, -113.1] },
+        { via: "run", pos: [1.8, 12.4, -116.2] },
+        { via: "jump", pos: [1.8, 8, -121.5] },     //    down to Memory
+      ],
+    },
+  ],
+
   // Contextual hints: shown the first time Bit comes within "radius" of "at",
   // hidden after a few seconds or when the "doneOn" move is performed
   hints: [

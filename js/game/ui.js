@@ -1,5 +1,5 @@
 // RoadMap 3D game: everything in HTML on top of the 3D view.
-// HUD (stage, timer, falls, controls hint), toasts, contextual hints,
+// HUD (stage, timer, falls, controls hint, "Hold to skip"), toasts, contextual hints,
 // the "Press E" prompt, the pause menu, the terminal panel, the respawn fade
 // and the touch controls (joystick, buttons, look area).
 
@@ -48,9 +48,26 @@
     const stats = el("div", "rmg-stats");
     this.timeText = el("p", "rmg-chip rmg-time");
     this.fallsText = el("p", "rmg-chip rmg-falls");
+    this.autoUsedText = el("p", "rmg-chip rmg-auto-used", "Auto-run used");
+    this.autoUsedText.hidden = true;
     this.pauseBtn = el("button", "rmg-chip rmg-pause-btn", "Pause");
     this.pauseBtn.type = "button";
-    stats.append(this.timeText, this.fallsText, this.pauseBtn);
+    stats.append(this.timeText, this.autoUsedText, this.fallsText, this.pauseBtn);
+
+    // "Hold to skip": a progress bar fills while the button (or N) is held
+    this.skipBtn = el("button", "rmg-skip");
+    this.skipBtn.type = "button";
+    this.skipBtn.setAttribute("aria-label", "Hold to skip: press and hold for 3 seconds to let Bit run to the next island");
+    this.skipLabel = el("span", "rmg-skip-label", "Hold to skip");
+    this.skipLabel.setAttribute("aria-hidden", "true");
+    this.skipBar = el("span", "rmg-skip-bar");
+    this.skipBar.setAttribute("aria-hidden", "true");
+    this.skipBtn.append(this.skipLabel, this.skipBar);
+    this.skipBtn.addEventListener("contextmenu", (e) => e.preventDefault()); // long press on touch screens
+    this.stopBtn = el("button", "rmg-skip rmg-stop", "Stop");
+    this.stopBtn.type = "button";
+    this.stopBtn.setAttribute("aria-label", "Stop the auto-run and take control");
+    this.stopBtn.hidden = true;
 
     this.toastSlot = el("div", "rmg-toasts");
     this.toastSlot.setAttribute("role", "status");
@@ -67,10 +84,10 @@
       "p",
       "rmg-controls",
       this.isTouch
-        ? "Stick: move · Drag right side: look · Jump · Sprint · Slide · Use"
-        : "WASD/arrows: move · Mouse: look · Space: jump · Shift: sprint · C: slide · E: use · R: checkpoint · Esc: pause"
+        ? "Stick: move · Drag right side: look · Jump · Sprint · Slide · Use · Hold to skip"
+        : "WASD/arrows: move · Mouse: look · Space: jump · Shift: sprint · C: slide · E: use · R: checkpoint · Hold N: skip · Esc: pause"
     );
-    hud.append(this.stageText, stats, this.toastSlot, this.hint, this.prompt, this.lockPrompt, this.controls);
+    hud.append(this.stageText, stats, this.skipBtn, this.stopBtn, this.toastSlot, this.hint, this.prompt, this.lockPrompt, this.controls);
 
     // ---- Respawn fade ----
     this.fadeEl = el("div", "rmg-fade");
@@ -166,6 +183,7 @@
     let stickId = null;
     let cx = 0, cy = 0;
     stickZone.addEventListener("pointerdown", (e) => {
+      t.takeover = true; // touching the joystick stops an auto-run
       if (stickId !== null) return;
       stickId = e.pointerId;
       stickZone.setPointerCapture(e.pointerId);
@@ -240,6 +258,27 @@
 
   UI.prototype.setFalls = function (n) {
     this.fallsText.textContent = `Falls ${n}`;
+  };
+
+  // Hold to skip: fraction 0..1 while held, or null when released
+  UI.prototype.setHold = function (fraction) {
+    const holding = fraction !== null;
+    this.skipBtn.classList.toggle("is-holding", holding);
+    this.skipLabel.textContent = holding ? "Keep holding..." : "Hold to skip";
+    this.skipBar.style.transform = `scaleX(${holding ? fraction : 0})`;
+  };
+
+  // During an auto-run the Stop button replaces "Hold to skip"
+  UI.prototype.setAutoRunning = function (running) {
+    const focusWasOn = document.activeElement;
+    this.skipBtn.hidden = running;
+    this.stopBtn.hidden = !running;
+    if (running && focusWasOn === this.skipBtn) this.stopBtn.focus();
+    if (!running && focusWasOn === this.stopBtn) this.skipBtn.focus();
+  };
+
+  UI.prototype.setAutoUsed = function (used) {
+    this.autoUsedText.hidden = !used;
   };
 
   UI.prototype.setPrompt = function (visible) {

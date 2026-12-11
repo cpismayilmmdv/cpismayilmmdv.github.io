@@ -12,6 +12,8 @@
   const TOUCH_SENSITIVITY = 0.006;
   const TERMINAL_RANGE = 2.3;       // m from a terminal to show "Press E"
   const CHECKPOINT_RADIUS = 1.2;
+  const HOLD_TIME = 3;              // s to hold "Hold to skip" (or N)
+  const MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
 
   const MOVE_TOASTS = { wallJump: "Wall jump!", slide: "Slide!", ledgeGrab: "Ledge grab!", vault: "Vault!" };
   const GAME_KEYS = [
@@ -50,6 +52,9 @@
     this.player.setTheme(currentTheme());
     this.follow = new RG.FollowCamera(this.camera, this.reduceMotion);
     this.ui = new RG.UI(this.root, { isTouch: this.isTouch, reduceMotion: this.reduceMotion });
+    this.autoRun = new RG.AutoRun(this.level, this.world.colliders, this.reduceMotion);
+    this.holdSources = new Set(); // what is holding "Hold to skip": pointer, N key, keyboard on the button
+    this.holdTime = 0;
 
     this.colliders = this.world.colliders;
     this.keys = new Set();
@@ -116,6 +121,10 @@
     this.currentHint = null;
     this.respawning = false;
     this.nearTerminal = null;
+    this.endAutoRun();
+    this.autoUsed = false;
+    this.ui.setAutoUsed(false);
+    this.cancelHold();
     this.world.refreshCheckpoints(null);
     const spawn = this.level.spawn;
     this.player.reset(spawn.pos, spawn.yaw);
@@ -173,6 +182,7 @@
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.keys.clear();
+    this.cancelHold();
   };
 
   Game.prototype.frame = function (now) {
@@ -217,10 +227,27 @@
     };
     const usePressed = !!this.edges.use || t.usePressed;
     const respawnPressed = !!this.edges.respawn;
+    const takeover = !!this.edges.takeover || !!t.takeover || t.jumpPressed;
     this.edges = {};
-    t.jumpPressed = t.slidePressed = t.usePressed = false;
+    t.jumpPressed = t.slidePressed = t.usePressed = t.takeover = false;
 
-    if (!this.respawning) {
+    // Hold to skip: after 3 s of holding, the auto-run starts
+    if (this.holdSources.size && !this.autoRun.active()) {
+      this.holdTime += dt;
+      this.ui.setHold(Math.min(1, this.holdTime / HOLD_TIME));
+      if (this.holdTime >= HOLD_TIME) {
+        this.cancelHold();
+        this.startAutoRun();
+      }
+    }
+
+    // Any movement key, the jump key or the joystick gives control back at once
+    if (this.autoRun.active() && takeover) this.stopAutoRun();
+
+    if (this.autoRun.active()) {
+      if (this.autoRun.update(dt, this.player)) this.finishAutoRun();
+      else this.steerCamera(dt);
+    } else if (!this.respawning) {
       const events = this.player.update(dt, input, this.colliders);
       this.handleEvents(events);
       if (this.player.pos.y < this.level.killY) this.respawn(true);
@@ -262,6 +289,7 @@
       if (p.groundBox && p.groundBox.island && p.groundBox.island !== this.island) this.setIsland(p.groundBox.island);
     }
 
+    if (this.autoRun.active()) return; // no hints while Bit runs by itself
     for (const hint of this.level.hints) {
       if (this.hintsShown.has(hint)) continue;
       const d = Math.hypot(p.pos.x - hint.at[0], p.pos.y - hint.at[1], p.pos.z - hint.at[2]);
@@ -332,6 +360,7 @@
       this.ui.setFalls(this.falls);
     }
     const point = this.checkpoint || this.level.spawn;
+    this.endAutoRun();
     this.ui.fade(() => {
       this.player.reset(point.pos, point.yaw);
       this.follow.snap(this.player.pos, point.yaw);
@@ -340,26 +369,73 @@
     });
   };
 
-  // Place Bit at the next terminal ahead (for visitors who skip a hard part)
-  Game.prototype.skipToNextTerminal = function () {
-    const current = this.island ? this.island.stage : 0;
-    const terminals = this.level.terminals;
-    const target = terminals.find((t) => t.stage > current) ||
-      terminals.find((t) => t.stage === current) || terminals[terminals.length - 1];
-    if (!target) return;
-    const stand = target.stand;
-    const yaw = Math.atan2(-(target.pos[0] - stand[0]), -(target.pos[2] - stand[2]));
-    this.player.reset(stand, yaw);
-    this.follow.snap(this.player.pos, yaw);
-    if (target.checkpoint) {
-      const cp = this.level.checkpoints.find((c) => c.id === target.checkpoint);
-      if (cp) {
-        this.checkpoint = cp;
-        this.world.refreshCheckpoints(cp.id);
-      }
-    }
-    const island = this.level.islands.find((i) => i.id === target.island);
-    if (island) this.setIsland(island);
+  // ---- Hold to skip and auto-run ----
+  Game.prototype.holdStart = function (source) {
+    if (!this.running || this.autoRun.active()) return;
+    this.holdSources.add(source);
+    this.ui.setHold(Math.min(1, this.holdTime / HOLD_TIME));
+  };
+
+  // Releasing before 3 s cancels: nothing happens
+  Game.prototype.holdEnd = function (source) {
+    this.holdSources.delete(source);
+    if (!this.holdSources.size) this.cancelHold();
+  };
+
+  Game.prototype.cancelHold = function () {
+    if (!this.holdSources) return;
+    this.holdSources.clear();
+    this.holdTime = 0;
+    this.ui.setHold(null);
+  };
+
+  // Bit runs by itself to the terminal of the next island not reached yet
+  Game.prototype.startAutoRun = function () {
+    if (this.autoRun.active() || this.respawning) return;
+    const plan = this.autoRun.start(this.player, this.visitedIslands);
+    if (!plan) return;
+    this.autoUsed = true;
+    this.ui.setAutoUsed(true);
+    this.ui.hideHint();
+    this.currentHint = null;
+    this.ui.setAutoRunning(true);
+    this.ui.toast("Auto-run started", "info");
+  };
+
+  // The player takes over from where Bit is
+  Game.prototype.stopAutoRun = function () {
+    if (!this.autoRun.active()) return;
+    this.autoRun.stop(this.player);
+    this.ui.setAutoRunning(false);
+  };
+
+  // Ends an auto-run without moving Bit (used when Bit is placed somewhere else)
+  Game.prototype.endAutoRun = function () {
+    if (!this.autoRun.active()) return;
+    this.autoRun.legs = null;
+    this.autoRun.release(this.player);
+    this.ui.setAutoRunning(false);
+  };
+
+  Game.prototype.finishAutoRun = function () {
+    this.ui.setAutoRunning(false);
+    this.ui.toast("Auto-run finished", "info");
+    // Save a checkpoint where Bit stopped, facing the terminal
+    const plan = this.autoRun.current;
+    const t = plan && plan.terminal;
+    const p = this.player.pos;
+    const yaw = t ? Math.atan2(-(t.pos[0] - p.x), -(t.pos[2] - p.z)) : this.follow.yaw;
+    this.checkpoint = { id: "auto-" + (plan && plan.island ? plan.island.id : "run"), pos: [p.x, p.y, p.z], yaw };
+    this.world.refreshCheckpoints(this.checkpoint.id);
+  };
+
+  // During an auto-run, the camera turns slowly to look where Bit is going
+  Game.prototype.steerCamera = function (dt) {
+    const dir = this.autoRun.direction;
+    if (this.reduceMotion || dir === null || dir === undefined) return;
+    const target = dir + Math.PI; // camera yaw that looks along the running direction
+    const diff = Math.atan2(Math.sin(target - this.follow.yaw), Math.cos(target - this.follow.yaw));
+    this.follow.yaw += diff * (1 - Math.exp(-2.5 * dt));
   };
 
   // ---- Pause menu ----
@@ -390,14 +466,15 @@
     const b = this.ui.menuButtons;
     b.resume.addEventListener("click", () => this.resume());
     b.restart.addEventListener("click", () => {
+      this.endAutoRun();
       const point = this.checkpoint || this.level.spawn;
       this.player.reset(point.pos, point.yaw);
       this.follow.snap(this.player.pos, point.yaw);
       this.resume();
     });
     b.skip.addEventListener("click", () => {
-      this.skipToNextTerminal();
       this.resume();
+      this.startAutoRun(); // the same auto-run as "Hold to skip", without the hold
     });
     b.classic.addEventListener("click", () => {
       this.quit();
@@ -409,6 +486,18 @@
     });
     this.ui.panelClose.addEventListener("click", () => this.closeTerminal());
     this.ui.pauseBtn.addEventListener("click", () => this.pause());
+
+    // Hold to skip with a mouse, pen or finger
+    const skip = this.ui.skipBtn;
+    skip.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      try { skip.setPointerCapture(e.pointerId); } catch (err) { /* not needed */ }
+      this.holdStart("pointer");
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) =>
+      skip.addEventListener(type, () => this.holdEnd("pointer")));
+    this.ui.stopBtn.addEventListener("click", () => this.stopAutoRun());
   };
 
   // ---- Input and page events ----
@@ -428,6 +517,15 @@
         return;
       }
       if (e.altKey || e.metaKey) return;
+      // Hold to skip: hold N anywhere, or Space/Enter on the focused button
+      const onSkip = e.target === this.ui.skipBtn && (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter");
+      if (e.code === "KeyN" || onSkip) {
+        e.preventDefault();
+        if (!e.repeat) this.holdStart(e.code === "KeyN" ? "key" : "button-key");
+        return;
+      }
+      if (e.target === this.ui.stopBtn && (e.code === "Space" || e.code === "Enter")) return; // let the button work
+      if (MOVE_KEYS.includes(e.code) && !e.repeat) this.edges.takeover = true;
       if (!GAME_KEYS.includes(e.code)) return;
       e.preventDefault();
       if (!e.repeat) {
@@ -438,8 +536,15 @@
       }
       this.keys.add(e.code);
     };
-    this.onKeyUp = (e) => this.keys.delete(e.code);
-    this.onBlur = () => this.keys.clear();
+    this.onKeyUp = (e) => {
+      this.keys.delete(e.code);
+      if (e.code === "KeyN") this.holdEnd("key");
+      if (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") this.holdEnd("button-key");
+    };
+    this.onBlur = () => {
+      this.keys.clear();
+      this.cancelHold();
+    };
 
     this.onMouseMove = (e) => {
       if (document.pointerLockElement !== this.canvas || !this.running) return;

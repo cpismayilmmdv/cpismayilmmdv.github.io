@@ -351,6 +351,7 @@
     "js/game/player.js",
     "js/game/camera.js",
     "js/game/ui.js",
+    "js/game/autorun.js",
     "js/game/game.js",
   ];
   const scriptLoads = {}; // src -> Promise, so each file loads only once

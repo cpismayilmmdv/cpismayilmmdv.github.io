@@ -39,6 +39,7 @@ Every page has the same navigation bar (Home, About, Projects, RoadMap, and a li
 │   │   ├── player.js     # Bit: model, poses, movement and parkour physics (tuning values at the top)
 │   │   ├── camera.js     # Third-person follow camera
 │   │   ├── ui.js         # HUD, toasts, hints, pause menu, terminal panel, touch controls
+│   │   ├── autorun.js    # "Hold to skip": Bit runs the course by itself
 │   │   └── game.js       # Main loop; the only global is RoadmapGame
 │   └── vendor/
 │       └── three.min.js  # Three.js 0.149.0 (MIT license, see below)
@@ -111,7 +112,7 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 
 - **Loading:** Three.js and the game files load only when "Play the game" is pressed, one after another, and only once per visit. The game needs WebGL; without it, or if the files cannot be loaded, a short message offers the Classic view instead.
 - **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
-- **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game.
+- **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (starts the auto-run described below, for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game.
 - **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc.
 - **HUD:** the current stage, a timer, a falls counter, achievement pop-ups for each terminal and for the first time each move is used, and hints the first time a move is needed.
 - **Themes:** the light theme is a day with a sun; the dark theme is a night with stars and glowing traces. The scene follows the site's theme.
@@ -128,6 +129,7 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 | Slide | C while sprinting | Slide button |
 | Use a terminal | E | Use button |
 | Back to the last checkpoint | R | Pause menu |
+| Hold to skip (auto-run) | Hold N, or hold the "Hold to skip" button, for 3 seconds | Hold the "Hold to skip" button for 3 seconds |
 | Pause | Esc | Pause button |
 
 ### Parkour moves
@@ -142,9 +144,13 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 
 Jumps also work for a moment after running off an edge, and a jump pressed just before landing still counts. Falling off the course returns Bit to the last checkpoint and adds 1 to the falls counter.
 
+### Hold to skip
+
+Holding the "Hold to skip" button (or the N key) for 3 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges and wall-jumps up the shaft, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
+
 ### Adding an island
 
-The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows) and hints. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
+The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb or walljump). The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
 
 ### Three.js license
 

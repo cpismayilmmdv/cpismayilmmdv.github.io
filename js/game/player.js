@@ -156,6 +156,8 @@
     this.mantle = null;
     this.rollTime = 0;
     this.vaulting = false;
+    this.forcedPose = null;   // set by the auto-run, which moves Bit without physics
+    this.forcedYaw = null;
     this.slideDir = v3();
     this.slideSpeed = 0;
     this.facing = yaw + Math.PI; // the model faces +z; yaw 0 looks toward -z
@@ -587,6 +589,7 @@
 
   // The current pose name
   Player.prototype.pose = function () {
+    if (this.forcedPose) return this.forcedPose;
     switch (this.state) {
       case "hang": return "hang";
       case "mantle": return "hang";
@@ -609,7 +612,8 @@
 
     // Face the direction of travel; face the wall when hanging or wall sliding
     let targetYaw = null;
-    if (pose === "hang" && (this.hang || this.mantle)) targetYaw = this.facing;
+    if (this.forcedPose && this.forcedYaw !== null) targetYaw = this.forcedYaw;
+    else if (pose === "hang" && (this.hang || this.mantle)) targetYaw = this.facing;
     else if (pose === "wallSlide" && this.wall) targetYaw = Math.atan2(-this.wall.normal.x, -this.wall.normal.z);
     else if (hs > 0.8) targetYaw = Math.atan2(this.vel.x, this.vel.z);
     if (targetYaw !== null) {
