@@ -27,6 +27,7 @@ Every page has the same navigation bar (Home, About, Projects, and a light/dark 
 ├── js/
 │   ├── main.js           # Shared behavior: mobile menu, active nav link, footer year
 │   ├── theme.js          # Light/dark theme switch, loaded in <head> on every page
+│   ├── effects.js        # Section reveal on scroll and theme button animation (every page)
 │   └── lightbox.js       # Certificate lightbox, loaded only on about.html
 ├── images/
 │   ├── profile-placeholder.svg
@@ -56,6 +57,12 @@ No build step or installation is needed.
 ## Light/dark theme
 
 The theme button in the navigation bar switches between a light and a dark color scheme. `js/theme.js` follows the visitor's system setting until they choose a theme, then remembers the choice in `localStorage`. It runs in `<head>`, so the theme is applied before the page is drawn. The dark colors are set in `css/style.css` by overriding the color variables under `[data-theme="dark"]`.
+
+The two themes have their own style: the light theme is a warm "notebook" look (paper-white background with a faint grid, indigo and coral accents, round cards), and the dark theme is a "terminal" look (near-black background with a dot grid, cyan and green accents, monospace labels and section titles, sharper cards).
+
+## Interaction effects
+
+Navigation links get an animated underline, cards lift with a warm shadow (light) or a cyan glow (dark), buttons have a small press effect, and the theme button spins when clicked. `js/effects.js` fades headings and cards in as they scroll into view; without JavaScript everything is shown normally. All movement is turned off for visitors who prefer reduced motion.
 
 ## ICPC certificate lightbox
 

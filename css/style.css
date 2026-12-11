@@ -1020,3 +1020,259 @@ body.lightbox-open {
       background-color 0.3s ease, border-color 0.3s ease;
   }
 }
+
+/* ==========================================================================
+   13. Theme styles ("notebook" light, "terminal" dark) and interaction effects
+   Only looks and effects: no layout changes. New tokens:
+   accent, accent-2, heading font, card border, glow, background pattern.
+   ========================================================================== */
+
+/* ---- Light theme: "notebook" (also the default without JavaScript) ---- */
+:root {
+  --color-bg: #fffaf3;                              /* warm paper white */
+  --color-bg-alt: rgba(250, 236, 216, 0.45);        /* translucent, so the grid shows through */
+  --color-surface: #ffffff;
+  --color-border: #eee2d0;
+  --color-text-muted: #596170;                      /* a bit darker for AA on warm backgrounds */
+  --color-header-bg: rgba(255, 250, 243, 0.9);
+
+  --color-accent: var(--color-primary);             /* main accent: indigo */
+  --color-accent-2: #f0714f;                        /* second accent: coral (decorative) */
+  --color-accent-2-text: #b3401f;                   /* coral dark enough for text */
+  --color-accent-2-soft: #ffe8dc;                   /* coral tint for badge backgrounds */
+
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-heading: var(--font-sans);                 /* labels and section titles */
+
+  --radius: 16px;                                   /* softer, rounder cards */
+  --card-border: 1px solid var(--color-border);
+  --shadow: 0 4px 18px rgba(161, 98, 7, 0.08);      /* warm-tinted shadows */
+  --shadow-hover: 0 14px 32px rgba(194, 65, 12, 0.14);
+  --card-glow: var(--shadow-hover);                 /* hover effect for cards */
+  --card-hover-border: #f5c9b5;
+  --nav-underline: linear-gradient(90deg, var(--color-primary), var(--color-accent-2));
+  --selection-bg: var(--color-primary);
+  --selection-text: #ffffff;
+
+  /* faint graph-paper grid */
+  --bg-pattern:
+    linear-gradient(rgba(79, 70, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.045) 1px, transparent 1px);
+  --bg-pattern-size: 24px 24px;
+}
+
+/* ---- Dark theme: "terminal" ---- */
+:root[data-theme="dark"] {
+  --color-primary: #22d3ee;                         /* main accent: cyan */
+  --color-primary-dark: #67e8f9;                    /* hover and text on cyan tints */
+  --color-primary-light: rgba(34, 211, 238, 0.14);
+  --color-on-primary: #04121a;                      /* dark text on cyan buttons */
+  --color-bg: #070b14;                              /* deep near-black blue */
+  --color-bg-alt: rgba(15, 23, 42, 0.55);
+  --color-surface: #0f1624;
+  --color-border: #1f2c40;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-heading: #f1f5f9;
+  --color-header-bg: rgba(7, 11, 20, 0.88);
+  --color-footer-bg: #03060c;
+  --color-footer-text: #94a3b8;
+
+  --color-accent: var(--color-primary);
+  --color-accent-2: #4ade80;                        /* second accent: green */
+  --color-accent-2-text: #4ade80;
+  --color-accent-2-soft: rgba(74, 222, 128, 0.12);
+
+  --font-heading: var(--font-mono);
+
+  --radius: 6px;                                    /* sharper corners */
+  --card-border: 1px solid var(--color-border);     /* thin borders */
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.6);
+  --card-glow: 0 0 0 1px rgba(34, 211, 238, 0.55), 0 0 18px rgba(34, 211, 238, 0.18);
+  --card-hover-border: rgba(34, 211, 238, 0.7);
+  --nav-underline: var(--color-primary);
+  --selection-bg: var(--color-primary);
+  --selection-text: #04121a;
+
+  /* faint dot grid */
+  --bg-pattern: radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1.5px);
+  --bg-pattern-size: 22px 22px;
+}
+
+/* ---- Shared look ---- */
+body {
+  background-color: var(--color-bg);
+  background-image: var(--bg-pattern);
+  background-size: var(--bg-pattern-size);
+}
+
+.card {
+  border: var(--card-border);
+}
+
+/* Monospace accents in the dark theme (sans-serif in the light theme) */
+.section-title,
+.badge,
+.fact-list span,
+.details dt,
+.nav-links a,
+.site-footer {
+  font-family: var(--font-heading);
+}
+
+/* Section title underline in the second accent color */
+.section-title::after {
+  background: var(--color-accent-2);
+}
+
+/* Dark theme: decorative prompt marker before section titles.
+   The title box shrinks to its text (still centered by auto side margins),
+   and the marker sits absolutely just left of it, outside the text flow,
+   so the title stays exactly centered above its underline.
+   (The "/ ''" part gives the marker empty alt text for screen readers.) */
+:root[data-theme="dark"] .section-title {
+  position: relative;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+:root[data-theme="dark"] .section-title::before {
+  content: ">";
+  content: ">" / "";
+  position: absolute;
+  top: 0;
+  right: 100%;
+  padding-right: 0.6ch;
+  color: var(--color-accent-2);
+}
+
+/* Narrow phones: not enough room beside long titles, so hide the marker */
+@media (max-width: 600px) {
+  :root[data-theme="dark"] .section-title::before {
+    display: none;
+  }
+}
+
+/* Badges ("Team project") in the second accent */
+.badge {
+  color: var(--color-accent-2-text);
+  background: var(--color-accent-2-soft);
+}
+
+/* Selected text in the accent color */
+::selection {
+  color: var(--selection-text);
+  background: var(--selection-bg);
+}
+
+/* Clear keyboard focus outline in the accent color */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Navigation links: underline that grows from the left ---- */
+.nav-links a {
+  position: relative;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--nav-underline);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  transform: scaleX(1);
+}
+
+/* ---- Cards: gentle lift plus a theme-specific shadow or glow ---- */
+.card:hover {
+  box-shadow: var(--card-glow);
+  border-color: var(--card-hover-border);
+}
+
+/* ---- Buttons: small press effect ---- */
+.btn:active {
+  transform: scale(0.97);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+}
+
+/* ---- Animations (only when the visitor allows motion) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .nav-links a::after {
+    transition: transform 0.25s ease;
+  }
+
+  /* The current page's underline is shown at once, not animated on every page load */
+  .nav-links a.active::after {
+    transition: none;
+  }
+
+  .card {
+    transition: transform var(--transition), box-shadow 0.25s ease,
+      background-color 0.3s ease, border-color 0.25s ease;
+  }
+
+  .btn,
+  .theme-toggle {
+    transition: background var(--transition), color var(--transition),
+      border-color var(--transition), transform 0.15s ease;
+  }
+
+  /* Theme switch: after a click (js/effects.js adds .is-animating),
+     the newly shown icon rotates and scales in */
+  .theme-toggle.is-animating svg {
+    animation: theme-icon-in 0.35s ease;
+  }
+
+  /* Section reveal: js/effects.js adds .reveal-ready to <html> and .reveal to
+     elements below the fold, then .is-visible when they scroll into view.
+     Without the script nothing is hidden. */
+  .reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+@keyframes theme-icon-in {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* No movement for visitors who prefer reduced motion (colors still change) */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .btn:hover,
+  .btn:active,
+  .theme-toggle:active,
+  .project-image:hover img {
+    transform: none;
+  }
+}
