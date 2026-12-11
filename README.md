@@ -110,13 +110,13 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 
 "Play the game" turns the portfolio into a 3D world: Bit runs and jumps across six floating low-poly islands, one for each stage, and a terminal on each island shows that part of the portfolio. The islands are joined by parkour courses with checkpoints:
 
-1. **Boot to Memory:** a small practice area, then one move at a time (jump, high jump, sprint-jump, vault, slide, ledge grab, wall jump), each with a hint the first time it is needed.
-2. **Memory to Workshop:** the moves mixed: a narrow beam, a wider sprint-jump gap, a vault followed directly by a slide, and a ledge to climb.
-3. **Workshop to Toolbox:** harder: a long wall-jump climb between two sets of walls, a moving platform, a sprint-jump to a small pillar, a short wall-jump shaft and a ledge grab.
-4. **Toolbox to Arena:** the hardest course, with a checkpoint after every section: a 7.6 m sprint-jump gap, a vault closely followed by a slide, a moving platform, a narrow beam, a tall wall-jump shaft and a ledge to climb onto Arena.
+1. **Boot to Memory:** a small practice area, an easy hop, a higher step (hold Space), a 6 m gap that needs a sprint-jump and a low block to vault.
+2. **Memory to Workshop:** a narrow beam, a low beam to slide under and a ledge to grab and climb.
+3. **Workshop to Toolbox:** a short wall-jump shaft between two walls, then a narrow beam onto Toolbox.
+4. **Toolbox to Arena:** moderately hard: a 6 m sprint-jump gap, a moving platform and a ledge to climb onto Arena.
 5. **Arena to Finish:** a short, easy victory walk over a bridge with two small hops, ending under a glowing arch on the Finish island.
 
-The game is short: it is meant to take about three minutes to play by hand (the course to Arena, the longest, about one minute; the walk to Finish about fifteen seconds). Holding "Hold to skip" from the start reaches the Finish terminal in about one minute.
+The moves are introduced one after another, each with a hint the first time it is needed, and there is a checkpoint between sections. The game is short: it is meant to take about two minutes to play by hand (each course about 20 to 30 seconds, the walk to Finish a little less). Holding "Hold to skip" from the start reaches the Finish terminal in about half a minute.
 
 - **Loading:** Three.js and the game files load only when one of the "Play the game" buttons is pressed, one after another, and only once per visit, however often the visitor switches between the game and the Classic view. Each new game starts fresh from Boot. The game needs WebGL; without it, or if the files cannot be loaded, a short message under the pressed button offers the Classic view instead. While the game is open, the page behind it is inert (it cannot be focused or read by screen readers).
 - **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
@@ -144,10 +144,10 @@ The game is short: it is meant to take about three minutes to play by hand (the 
 
 ### Parkour moves
 
-- **Sprint-jump:** sprinting builds up a higher speed, and the speed at takeoff is kept in the air, so a sprint-jump goes much farther. The wide gaps need it.
+- **Sprint-jump:** sprinting builds up a higher speed, and the speed at takeoff is kept in the air, so a sprint-jump goes much farther. The two 6 m gaps need it; a running jump without sprint clears the short gaps.
 - **Variable jump:** a short tap gives a low hop, holding Space a higher jump.
-- **Wall jump:** jump at a wall and press Space again to kick off it; chain jumps between two facing walls to climb. Sliding down a wall is slowed.
-- **Ledge grab:** jump at a high ledge to hang from it, press W or Space to climb up, C to let go.
+- **Wall jump:** jump between two facing walls and keep pressing Space: each press kicks Bit up and over to the other wall, without careful steering. Being close to a wall counts as touching it, a press just before touching a wall still counts, and so does one just after leaving it. Sliding down a wall is slowed.
+- **Ledge grab:** jump at a high ledge: Bit grabs it whenever its hands come near the top edge, rising or falling. Press Space, W or push toward the ledge to climb up at once (a Space press just before the grab also counts); after half a second Bit climbs up by itself. C lets go.
 - **Vault:** running into a knee-high block hops over it automatically.
 - **Slide:** press C while sprinting to slide under low beams.
 - **Landing roll:** after a high fall, Bit rolls and keeps most of its speed.
@@ -161,7 +161,7 @@ Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run t
 
 ### Changing the level
 
-The level is data only, in `js/game/level-data.js`. An island with `open: false` is shown as a dark, unreachable silhouette (all six are open now). To open an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb, walljump, or board and ride for a moving platform). Moving platforms are listed in `movers`, each with a start, an end, a size and a speed. `celebration` places the finish arch. The terminal of the last stage (`totalStages`) is the one that ends the run. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
+The level is data only, in `js/game/level-data.js`. An island with `open: false` is shown as a dark, unreachable silhouette (all six are open now). To open an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb, walljump, or board and ride for a moving platform). Moving platforms are listed in `movers`, each with a start, an end, a size and a speed. `celebration` places the finish arch. The terminal of the last stage (`totalStages`) is the one that ends the run. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances, input buffers and the automatic climb time) are named constants at the top of `js/game/player.js`. Only `wall` boxes can be wall-jumped, and only `ledge` and `wall` boxes can be grabbed.
 
 ### Three.js license
 

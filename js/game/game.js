@@ -225,6 +225,7 @@
       jumpHeld: k.has("Space") || t.jumpHeld,
       slidePressed: !!this.edges.slide || t.slidePressed,
       slideHeld: k.has("KeyC") || t.slideHeld,
+      forward: fwd > 0.5, // climbs up from a ledge hang
     };
     const usePressed = !!this.edges.use || t.usePressed;
     const respawnPressed = !!this.edges.respawn;

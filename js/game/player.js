@@ -26,15 +26,21 @@
     COYOTE_TIME: 0.12,       // s to still jump after leaving an edge
     JUMP_BUFFER: 0.15,       // s a jump pressed before landing still counts
 
-    WALL_TOLERANCE: 0.3,     // m: how close counts as touching a wall
-    WALL_MIN_HEIGHT: 1.5,    // m: boxes at least this tall count as walls
+    WALL_TOLERANCE: 0.75,    // m: how close counts as touching a wall (walls are the "wall" boxes)
     WALL_SLIDE_SPEED: 3,     // m/s: slowest fall speed while sliding down a wall
-    WALL_JUMP_UP: 10.5,
-    WALL_JUMP_PUSH: 7,
+    WALL_JUMP_UP: 12.5,      // m/s upward from a wall jump
+    WALL_JUMP_PUSH: 4.5,     // m/s away from the wall
+    WALL_JUMP_BUFFER: 0.3,   // s a Space press just before touching a wall still wall-jumps
+    WALL_GRACE: 0.15,        // s after leaving a wall that a wall jump still works
 
-    LEDGE_REACH: 0.45,       // m above Bit's head that a ledge top can still be grabbed
-    LEDGE_TOLERANCE: 0.4,    // m: how far from the ledge face a grab still works
-    LEDGE_MAX_RISE: 3,       // m/s: grabbing works when not rising faster than this
+    LEDGE_REACH: 0.9,        // m above Bit's head that a ledge top can still be grabbed
+    LEDGE_MIN_HEIGHT: 0.5,   // m: a ledge top must be at least this far above Bit's feet
+    LEDGE_TOLERANCE: 0.7,    // m: how far from the ledge face a grab still works
+    LEDGE_MAX_RISE: 8,       // m/s: grabbing works when not rising faster than this
+    LEDGE_CLEAR_MARGIN: 0.15, // m: no grab when the jump will clear the top by more than this anyway
+    LEDGE_BUFFER: 0.3,       // s a Space press before a grab still climbs up at once
+    HANG_SNAP: 25,           // how fast Bit is pulled to the hanging height after a grab
+    HANG_AUTO_CLIMB: 0.5,    // s of hanging before Bit pulls itself up by itself
     MANTLE_TIME: 0.32,       // s to climb up from a hang
     GRAB_COOLDOWN: 0.4,      // s after letting go before grabbing again
 
@@ -144,6 +150,9 @@
     this.height = TUNING.HEIGHT;
     this.coyote = 0;
     this.jumpBuffer = 0;
+    this.wallBuffer = 0;
+    this.ledgeBuffer = 0;
+    this.recentWall = null;  // the last wall touched, for a short grace time
     this.jumpCutReady = false;
     this.jumpUsed = false;
     this.wasRising = false;
@@ -206,16 +215,18 @@
     return hit;
   };
 
-  // A wall next to Bit (within the tolerance), or null: { box, normal }
+  // A wall next to Bit (within the tolerance), or null: { box, normal }.
+  // Only "wall" boxes count. A wall Bit has not just kicked off is preferred.
   Player.prototype.findWall = function (colliders) {
     const r = TUNING.HALF_WIDTH;
     const tol = TUNING.WALL_TOLERANCE;
     const y0 = this.pos.y + 0.2;
     const y1 = this.pos.y + this.height - 0.1;
     let best = null;
+    let fresh = null;
     for (let i = 0; i < colliders.length; i++) {
       const c = colliders[i];
-      if (c.max.y - c.min.y < TUNING.WALL_MIN_HEIGHT) continue;
+      if (c.type !== "wall") continue;
       if (c.max.y < y0 || c.min.y > y1) continue;
       const inZ = this.pos.z + r > c.min.z && this.pos.z - r < c.max.z;
       const inX = this.pos.x + r > c.min.x && this.pos.x - r < c.max.x;
@@ -229,12 +240,18 @@
         tests.push([(this.pos.z - r) - c.max.z, 0, 1]);
       }
       for (const [gap, nx, nz] of tests) {
-        if (gap > -0.05 && gap < tol && (!best || gap < best.gap)) {
-          best = { gap, box: c, normal: new THREE.Vector3(nx, 0, nz) };
-        }
+        if (gap <= -0.05 || gap >= tol) continue;
+        const wall = { gap, box: c, normal: new THREE.Vector3(nx, 0, nz) };
+        if (!best || gap < best.gap) best = wall;
+        if (this.isFreshWall(wall) && (!fresh || gap < fresh.gap)) fresh = wall;
       }
     }
-    return best;
+    return fresh || best;
+  };
+
+  // A wall jump must be from a different wall than the last one
+  Player.prototype.isFreshWall = function (wall) {
+    return !this.lastWallNormal || wall.normal.dot(this.lastWallNormal) < 0.5;
   };
 
   // A ledge Bit can grab right now, or null
@@ -245,9 +262,11 @@
     let best = null;
     for (let i = 0; i < colliders.length; i++) {
       const c = colliders[i];
-      if (c.mover) continue; // moving platforms cannot be grabbed (they would slide away)
+      // Only ledges and wall tops can be grabbed (not gaps between platforms, so a
+      // sprint-jump stays needed, and not moving platforms, which would slide away)
+      if (c.type !== "ledge" && c.type !== "wall") continue;
       const top = c.max.y;
-      if (top < feet + 0.75 || top > feet + T.HEIGHT + T.LEDGE_REACH) continue;
+      if (top < feet + T.LEDGE_MIN_HEIGHT || top > feet + T.HEIGHT + T.LEDGE_REACH) continue;
       const faces = [
         { gap: c.min.x - (this.pos.x + r), n: [-1, 0], along: "z" },
         { gap: (this.pos.x - r) - c.max.x, n: [1, 0], along: "z" },
@@ -259,10 +278,10 @@
         // Bit's center must be in front of the face, not past a corner
         const a = f.along;
         if (this.pos[a] < c.min[a] + 0.1 || this.pos[a] > c.max[a] - 0.1) continue;
-        // Bit must be moving or pushing toward the face
+        // Bit must not be moving or pushing away from the face
         const toward = -(wish.x * f.n[0] + wish.z * f.n[1]);
         const moving = -(this.vel.x * f.n[0] + this.vel.z * f.n[1]);
-        if (toward < 0.3 && moving < 0.5) continue;
+        if (toward < -0.3 || moving < -0.5) continue;
         // There must be room to stand on top
         const nx = f.n[0], nz = f.n[1];
         const faceX = nx > 0 ? c.max.x : nx < 0 ? c.min.x : this.pos.x;
@@ -279,15 +298,23 @@
   };
 
   // ---- Update: input is { wish: Vector3 (world, length ≤ 1), sprint, jumpPressed,
-  // jumpHeld, slideHeld, slidePressed }. Returns a list of event names.
+  // jumpHeld, slideHeld, slidePressed, forward (W or the stick held forward) }.
+  // Returns a list of event names.
   Player.prototype.update = function (dt, input, colliders) {
     const T = TUNING;
     const events = [];
     const wish = input.wish;
     const hspeed = Math.hypot(this.vel.x, this.vel.z);
 
-    if (input.jumpPressed) this.jumpBuffer = T.JUMP_BUFFER;
-    else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    if (input.jumpPressed) {
+      this.jumpBuffer = T.JUMP_BUFFER;
+      this.wallBuffer = T.WALL_JUMP_BUFFER;
+      this.ledgeBuffer = T.LEDGE_BUFFER;
+    } else {
+      this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+      this.wallBuffer = Math.max(0, this.wallBuffer - dt);
+      this.ledgeBuffer = Math.max(0, this.ledgeBuffer - dt);
+    }
     this.grabCooldown = Math.max(0, this.grabCooldown - dt);
     this.airLock = Math.max(0, this.airLock - dt);
 
@@ -306,9 +333,12 @@
       }
     }
 
-    // ---- Hanging on a ledge ----
+    // ---- Hanging on a ledge: Space, W or pushing toward the ledge climbs up; Bit also
+    // climbs up by itself after a moment; C lets go ----
     if (this.state === "hang") {
       const h = this.hang;
+      h.time += dt;
+      this.pos.y = approach(this.pos.y, h.hangY, T.HANG_SNAP, dt);
       const toward = -(wish.x * h.normal.x + wish.z * h.normal.z);
       if (input.slidePressed) {
         // Let go: drop down, pushed slightly away from the wall
@@ -316,8 +346,11 @@
         this.vel.set(h.normal.x * 1.5, 0, h.normal.z * 1.5);
         this.grabCooldown = T.GRAB_COOLDOWN;
         this.hang = null;
-      } else if (this.jumpBuffer > 0 || toward > 0.5) {
+      } else if (this.jumpBuffer > 0 || this.ledgeBuffer > 0 || input.forward || toward > 0.3 ||
+                 h.time >= T.HANG_AUTO_CLIMB) {
         this.jumpBuffer = 0;
+        this.wallBuffer = 0;
+        this.ledgeBuffer = 0;
         this.state = "mantle";
         this.mantle = { t: 0, from: this.pos.clone(), to: new THREE.Vector3(h.standX, h.top + 0.01, h.standZ) };
         this.hang = null;
@@ -463,6 +496,7 @@
         this.grounded = false;
         this.coyote = 0;
         this.jumpBuffer = 0;
+        this.wallBuffer = 0; // this press was the jump; the next one can wall-jump
         this.jumpCutReady = true;
         this.jumpUsed = true;
         this.vaulting = false;
@@ -482,50 +516,69 @@
       if (this.vel.y <= 0) this.jumpCutReady = false;
       this.wasRising = this.vel.y > 0;
 
+      // Ledge grab: whenever Bit's hands are near the top edge, rising or falling,
+      // unless the jump clears the top anyway
+      const apex = this.pos.y + (this.vel.y > 0 ? (this.vel.y * this.vel.y) / (2 * T.GRAVITY) : 0);
+      if (this.grabCooldown <= 0 && this.vel.y < T.LEDGE_MAX_RISE && !this.vaulting) {
+        const ledge = this.findLedge(colliders, wish);
+        if (ledge && apex < ledge.top + T.LEDGE_CLEAR_MARGIN) {
+          this.state = "hang";
+          this.hang = ledge;
+          ledge.time = 0;
+          ledge.hangY = ledge.top - T.HEIGHT + 0.05;
+          this.vel.set(0, 0, 0);
+          const r = T.HALF_WIDTH + 0.02;
+          if (ledge.normal.x) this.pos.x = ledge.faceX + ledge.normal.x * r;
+          if (ledge.normal.z) this.pos.z = ledge.faceZ + ledge.normal.z * r;
+          this.pos.y = Math.min(this.pos.y, ledge.hangY); // then pulled up to hanging height
+          this.facing = Math.atan2(-ledge.normal.x, -ledge.normal.z);
+          this.lastWallNormal = null;
+          this.recentWall = null;
+          this.vaulting = false;
+          this.stopOnLand = false;
+          events.push("ledgeGrab");
+          this.animate(dt, events);
+          return events;
+        }
+      }
+
+      // Walls: touching one (or having just left one) and pressing Space kicks off it
       const wall = this.findWall(colliders);
       if (wall) {
         this.wall = wall;
-        // Wall jump: kick off up and away; the next one must be from a different wall
-        const fresh = !this.lastWallNormal || wall.normal.dot(this.lastWallNormal) < 0.5;
-        if (this.jumpBuffer > 0 && fresh) {
+        this.recentWall = { wall, time: T.WALL_GRACE };
+      } else if (this.recentWall) {
+        this.recentWall.time -= dt;
+        if (this.recentWall.time <= 0) this.recentWall = null;
+      }
+      const kick = wall && this.isFreshWall(wall) ? wall
+        : this.recentWall && this.isFreshWall(this.recentWall.wall) ? this.recentWall.wall : null;
+      if (kick || wall) {
+        if (kick && this.wallBuffer > 0) {
+          // Wall jump: kick off up and away; the next one must be from a different wall
+          const wall = kick;
           this.vel.x = wall.normal.x * T.WALL_JUMP_PUSH;
           this.vel.z = wall.normal.z * T.WALL_JUMP_PUSH;
           this.vel.y = T.WALL_JUMP_UP;
           this.takeoffSpeed = Math.max(T.RUN_SPEED, T.WALL_JUMP_PUSH);
           this.airLock = T.AIR_LOCK_AFTER_WALL_JUMP;
           this.lastWallNormal = wall.normal.clone();
+          this.recentWall = null;
           this.jumpBuffer = 0;
+          this.wallBuffer = 0;
           this.jumpCutReady = false;
           this.vaulting = false;
           this.wall = null;
           this.facing = Math.atan2(wall.normal.x, wall.normal.z);
           events.push("wallJump");
           this.stopOnLand = false;
-        } else if (this.vel.y < -T.WALL_SLIDE_SPEED) {
+        } else if (wall && this.vel.y < -T.WALL_SLIDE_SPEED) {
           // Sliding down a wall is slowed
           this.vel.y = approach(this.vel.y, -T.WALL_SLIDE_SPEED, 18, dt);
         }
       }
-
-      // Ledge grab
-      if (this.grabCooldown <= 0 && this.vel.y < T.LEDGE_MAX_RISE) {
-        const ledge = this.findLedge(colliders, wish);
-        if (ledge) {
-          this.state = "hang";
-          this.hang = ledge;
-          this.vel.set(0, 0, 0);
-          const r = T.HALF_WIDTH + 0.02;
-          if (ledge.normal.x) this.pos.x = ledge.faceX + ledge.normal.x * r;
-          if (ledge.normal.z) this.pos.z = ledge.faceZ + ledge.normal.z * r;
-          this.pos.y = ledge.top - T.HEIGHT + 0.05;
-          this.facing = Math.atan2(-ledge.normal.x, -ledge.normal.z);
-          this.lastWallNormal = null;
-          this.vaulting = false;
-          events.push("ledgeGrab");
-          this.animate(dt, events);
-          return events;
-        }
-      }
+    } else {
+      this.recentWall = null;
     }
 
     // ---- Gravity (on the ground it just keeps Bit pressed down, so the ground is detected) ----
@@ -564,6 +617,7 @@
 
     if (landed && wasAirborne) {
       this.lastWallNormal = null;
+      this.recentWall = null;
       const stop = this.stopOnLand;
       this.stopOnLand = false;
       if (stop) {
