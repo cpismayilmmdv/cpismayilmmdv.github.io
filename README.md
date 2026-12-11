@@ -93,7 +93,7 @@ All six stages are open:
 3. **Workshop:** the three project cards from the Projects page
 4. **Toolbox:** the Skills groups (Languages, Tools, Core skills) from the About page
 5. **Arena:** the NOI medals, the ICPC intro and summer camp (with a link to the certificates on the About page) and the six competitive programming profile cards from the Home page
-6. **Finish:** links to the GitHub repository and the Home, About and Projects pages, and a "Replay from the start" button
+6. **Finish:** links to the GitHub repository, my LinkedIn profile and my email ("Email me"), the Home, About and Projects pages, and a "Replay from the start" button
 
 Each stage is written in `roadmap.html` as a normal `<section>` with these attributes:
 
@@ -116,13 +116,13 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 4. **Toolbox to Arena:** the hardest course, with a checkpoint after every section: a 7.6 m sprint-jump gap, a vault closely followed by a slide, a moving platform, a narrow beam, a tall wall-jump shaft and a ledge to climb onto Arena.
 5. **Arena to Finish:** a short, easy victory walk over a bridge with two small hops, ending under a glowing arch on the Finish island.
 
-The game is short: it is meant to take about three minutes to play by hand (the course to Arena, the longest, about one minute; the walk to Finish about fifteen seconds). Holding "Hold to skip" from the start reaches the end screen in about one minute.
+The game is short: it is meant to take about three minutes to play by hand (the course to Arena, the longest, about one minute; the walk to Finish about fifteen seconds). Holding "Hold to skip" from the start reaches the Finish terminal in about one minute.
 
 - **Loading:** Three.js and the game files load only when "Play the game" is pressed, one after another, and only once per visit. The game needs WebGL; without it, or if the files cannot be loaded, a short message offers the Classic view instead.
 - **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
-- **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (starts the auto-run described below, for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game.
-- **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc. Links in the panel work as in the Classic view (the profile links and the GitHub link open in a new tab). The "Replay from the start" button of Stage 6 is left out of the panel; the end screen has "Play again" instead.
-- **End screen:** closing the Finish terminal for the first time ends the run. The end screen shows "All stages cleared", the total time (it stops when the Finish terminal is opened), the number of falls and, if it was used, the "Auto-run used" mark, with the buttons **Play again** (a new run from Boot: timer, falls and checkpoints reset), **Classic view** and **Quit**. An "All stages cleared" achievement appears with it.
+- **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (starts the auto-run described below, for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game, except while a terminal panel is open: the game is already halted then, and the panel stays open exactly as it was.
+- **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc. Every link in a panel opens in a new tab (with `rel="noopener noreferrer"`), even those that open in the same tab in the Classic view, so the game and its progress are never left behind. The "Replay from the start" button of Stage 6 is left out of the panel; the result block has "Play again" instead.
+- **End of the game:** opening the Finish terminal for the first time ends the run: the timer stops and an "All stages cleared" achievement appears. The Finish panel then shows the result at the top, above the copy of Stage 6: "All stages cleared", the total time, the number of falls and, if it was used, the "Auto-run used" mark, with the buttons **Play again** (a new run from Boot: timer, falls and checkpoints reset), **Classic view** and **Quit**. The Stage 6 links stay below it in the same panel. Closing the panel returns to the game next to the terminal; reopening it shows the same result. There is no separate end screen.
 - **Finish celebration:** a glowing arch over the path onto Finish, with a few lights floating up around it in the theme colors. With reduced motion, the lights are not shown.
 - **HUD:** the current stage (for example "Stage 5 / 6: Arena"), a timer, a falls counter, achievement pop-ups for each terminal and for the first time each move is used, and hints the first time a move is needed.
 - **Themes:** the light theme is a day with a sun; the dark theme is a night with stars and glowing traces. The scene follows the site's theme.

@@ -101,7 +101,6 @@
     }
     this.ui.closeMenu();
     this.ui.closePanel();
-    this.ui.closeEnd();
     this.ui.hideHint();
     this.root.remove();
     document.documentElement.classList.remove("rmg-open");
@@ -121,8 +120,8 @@
     this.currentHint = null;
     this.respawning = false;
     this.nearTerminal = null;
-    this.finished = false;     // the last terminal has been opened
-    this.endPending = false;   // the end screen comes when the last terminal's panel closes
+    this.finished = false;     // the last terminal has been opened: the timer stops
+    this.result = null;        // the frozen numbers shown at the top of the last terminal's panel
     this.endAutoRun();
     this.autoUsed = false;
     this.ui.setAutoUsed(false);
@@ -167,7 +166,7 @@
   };
 
   Game.prototype.updateLockPrompt = function () {
-    const show = !this.isTouch && this.isOpen && !this.paused && !this.ui.panelOpen() && !this.ui.endOpen() &&
+    const show = !this.isTouch && this.isOpen && !this.paused && !this.ui.panelOpen() &&
       document.pointerLockElement !== this.canvas;
     this.ui.setLockPrompt(show);
   };
@@ -261,8 +260,10 @@
 
     this.checkProgress();
     this.checkTerminals(usePressed);
-    this.time += dt;
-    this.ui.setTime(this.time);
+    if (!this.finished) {
+      this.time += dt;
+      this.ui.setTime(this.time);
+    }
     this.world.update(dt);
     this.follow.update(dt, this.player.pos, this.colliders);
   };
@@ -333,51 +334,44 @@
     this.stopLoop();
     this.releaseLock();
     this.ui.setPrompt(false);
+    // Every link opens in a new tab, so the game and its state are never left behind
+    info.node.querySelectorAll("a[href]").forEach((a) => {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      if (!a.hasAttribute("aria-label")) a.setAttribute("aria-label", a.textContent.trim() + " (opens in a new tab)");
+    });
+    // The last stage's terminal ends the run: the first time it is opened, the
+    // timer stops and the result is saved; the panel always shows it at the top
+    const last = t.stage === this.level.totalStages;
+    let cleared = false;
+    if (last && !this.finished) {
+      this.finished = true;
+      this.result = { time: this.time, falls: this.falls, autoUsed: this.autoUsed };
+      this.ui.setTime(this.time);
+      cleared = true;
+    }
+    if (last) this.ui.setResult(this.result);
     const island = this.level.islands.find((i) => i.id === t.island);
-    this.ui.openPanel(info.node, `Terminal: Stage ${t.stage} / ${this.level.totalStages}${island ? ", " + island.name : ""}`);
+    this.ui.openPanel(info.node, `Terminal: Stage ${t.stage} / ${this.level.totalStages}${island ? ", " + island.name : ""}`,
+      last ? this.ui.result : null);
     if (!this.openedTerminals.has(t.stage)) {
       this.openedTerminals.add(t.stage);
       if (info.achievement) this.ui.toast("Achievement unlocked: " + info.achievement, "achievement");
     }
-    // The last stage's terminal ends the run: the time stops here, and the end
-    // screen follows when its panel is closed
-    if (t.stage === this.level.totalStages && !this.finished) {
-      this.finished = true;
-      this.endPending = true;
-      this.finalTime = this.time;
-    }
+    if (cleared) this.ui.toast("Achievement unlocked: All stages cleared", "achievement");
     this.updateLockPrompt();
   };
 
   Game.prototype.closeTerminal = function () {
     this.ui.closePanel();
     this.root.focus({ preventScroll: true });
-    if (this.endPending && !this.paused) {
-      this.showEnd();
-      return;
-    }
     if (!this.paused) this.startLoop();
     this.updateLockPrompt();
   };
 
-  // ---- End screen ----
-  Game.prototype.showEnd = function () {
-    this.endPending = false;
-    this.stopLoop();
-    this.endAutoRun();
-    this.releaseLock();
-    this.ui.hideHint();
-    this.ui.setPrompt(false);
-    this.ui.setTime(this.finalTime);
-    this.ui.openEnd({ time: this.finalTime, falls: this.falls, autoUsed: this.autoUsed });
-    this.ui.toast("Achievement unlocked: All stages cleared", "achievement");
-    this.updateLockPrompt();
-    this.render();
-  };
-
   // A new run from the first island: timer, falls, checkpoints and progress reset
   Game.prototype.playAgain = function () {
-    this.ui.closeEnd();
+    this.ui.closePanel();
     this.resetRun();
     this.resume();
   };
@@ -434,7 +428,7 @@
 
   // Bit runs by itself to the terminal of the next island not reached yet
   Game.prototype.startAutoRun = function () {
-    if (this.autoRun.active() || this.respawning || this.ui.endOpen()) return;
+    if (this.autoRun.active() || this.respawning) return;
     const plan = this.autoRun.start(this.player, this.visitedIslands);
     if (!plan) return;
     this.autoUsed = true;
@@ -482,9 +476,10 @@
   };
 
   // ---- Pause menu ----
+  // While a terminal panel is open the game is already halted, so a pause (from
+  // switching tabs, leaving full screen or opening a link) leaves the panel as it is
   Game.prototype.pause = function () {
-    if (!this.isOpen || this.paused || this.ui.endOpen()) return;
-    if (this.ui.panelOpen()) this.ui.closePanel();
+    if (!this.isOpen || this.paused || this.ui.panelOpen()) return;
     this.paused = true;
     this.stopLoop();
     this.releaseLock();
@@ -498,11 +493,6 @@
     if (!this.isOpen) return;
     this.ui.closeMenu();
     this.paused = false;
-    if (this.endPending) {
-      // The last terminal was closed by the pause: show the end screen now
-      this.showEnd();
-      return;
-    }
     this.root.focus({ preventScroll: true });
     this.requestFullscreen(); // a click on Resume is a user gesture, so this is allowed
     this.requestLock();
@@ -533,7 +523,7 @@
       if (this.options.returnFocus) this.options.returnFocus.focus();
     });
     this.ui.panelClose.addEventListener("click", () => this.closeTerminal());
-    const e = this.ui.endButtons;
+    const e = this.ui.resultButtons;
     e.again.addEventListener("click", () => this.playAgain());
     e.classic.addEventListener("click", () => b.classic.click());
     e.quit.addEventListener("click", () => b.quit.click());
@@ -562,7 +552,7 @@
         }
         return;
       }
-      if (this.ui.menuOpen() || this.ui.endOpen()) return; // the dialog buttons handle the keyboard
+      if (this.ui.menuOpen()) return; // the menu buttons handle the keyboard
       if (e.key === "Escape") {
         e.preventDefault();
         this.pause();
@@ -604,7 +594,7 @@
       this.lookY += e.movementY || 0;
     };
     this.onCanvasClick = () => {
-      if (this.paused || this.ui.panelOpen() || this.ui.endOpen()) return;
+      if (this.paused || this.ui.panelOpen()) return;
       this.requestFullscreen();
       this.requestLock();
     };

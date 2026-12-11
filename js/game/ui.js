@@ -140,30 +140,24 @@
     this.panel.append(this.panelBox);
     this.panel.addEventListener("keydown", (e) => trapFocus(this.panel, e));
 
-    // ---- End screen: shown once all stages are cleared ----
-    this.end = el("div", "rmg-dialog rmg-end");
-    this.end.setAttribute("role", "dialog");
-    this.end.setAttribute("aria-modal", "true");
-    this.end.setAttribute("aria-labelledby", "rmg-end-title");
-    this.end.hidden = true;
-    const endBox = el("div", "rmg-dialog-box rmg-menu-box rmg-end-box");
-    const endTitle = el("h2", "rmg-menu-title", "All stages cleared");
-    endTitle.id = "rmg-end-title";
-    this.endStats = el("ul", "rmg-end-stats");
-    this.endButtons = {};
-    const endList = el("div", "rmg-menu-actions");
+    // ---- Result: shown at the top of the last stage's panel once all stages are cleared ----
+    this.result = el("section", "rmg-result");
+    this.result.setAttribute("aria-labelledby", "rmg-result-title");
+    const resultTitle = el("h2", "rmg-result-title", "All stages cleared");
+    resultTitle.id = "rmg-result-title";
+    this.resultStats = el("ul", "rmg-result-stats");
+    this.resultButtons = {};
+    const resultList = el("div", "rmg-result-actions");
     [["again", "Play again"], ["classic", "Classic view"], ["quit", "Quit"]].forEach(([key, label]) => {
       const b = el("button", "rmg-btn" + (key === "again" ? " rmg-btn-primary" : ""), label);
       b.type = "button";
       b.dataset.action = key;
-      this.endButtons[key] = b;
-      endList.append(b);
+      this.resultButtons[key] = b;
+      resultList.append(b);
     });
-    endBox.append(endTitle, this.endStats, endList);
-    this.end.append(endBox);
-    this.end.addEventListener("keydown", (e) => trapFocus(this.end, e));
+    this.result.append(resultTitle, this.resultStats, resultList);
 
-    root.append(hud, this.fadeEl, this.menu, this.panel, this.end);
+    root.append(hud, this.fadeEl, this.menu, this.panel);
 
     // ---- Touch controls ----
     this.touch = {
@@ -390,8 +384,8 @@
     return !this.menu.hidden;
   };
 
-  // ---- End screen ----
-  UI.prototype.openEnd = function (result) {
+  // ---- Result block (always the same frozen numbers) ----
+  UI.prototype.setResult = function (result) {
     const m = Math.floor(result.time / 60);
     const sec = Math.floor(result.time % 60);
     const lines = [
@@ -399,26 +393,15 @@
       `Falls ${result.falls}`,
     ];
     if (result.autoUsed) lines.push("Auto-run used");
-    this.endStats.replaceChildren(...lines.map((text) => el("li", "rmg-chip", text)));
-    if (result.autoUsed) this.endStats.lastChild.classList.add("rmg-auto-used");
-    this.root.classList.add("rmg-ended");
-    this.end.hidden = false;
-    this.endButtons.again.focus();
-  };
-
-  UI.prototype.closeEnd = function () {
-    this.end.hidden = true;
-    this.root.classList.remove("rmg-ended");
-  };
-
-  UI.prototype.endOpen = function () {
-    return !this.end.hidden;
+    this.resultStats.replaceChildren(...lines.map((text) => el("li", "rmg-chip", text)));
+    if (result.autoUsed) this.resultStats.lastChild.classList.add("rmg-auto-used");
   };
 
   // ---- Terminal panel: shows a copy of a stage section ----
-  UI.prototype.openPanel = function (content, label) {
+  // "top" (optional) is shown above the copy, like the result on the last stage
+  UI.prototype.openPanel = function (content, label, top) {
     this.panelLabel.textContent = label;
-    this.panelBody.replaceChildren(content);
+    this.panelBody.replaceChildren(...(top ? [top, content] : [content]));
     const heading = content.querySelector("h2");
     if (heading) {
       heading.id = "rmg-panel-title";

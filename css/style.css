@@ -2279,30 +2279,6 @@ html.rmg-open .cursor-canvas {
   background: #67e8f9;
 }
 
-/* End screen: the result as chips; the HUD (with the achievement toast) stays visible above it */
-.rmg-end-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.rmg-ended .rmg-hud {
-  z-index: 3;
-}
-
-.rmg-ended .rmg-skip,
-.rmg-ended .rmg-pause-btn,
-.rmg-ended .rmg-hint,
-.rmg-ended .rmg-prompt,
-.rmg-ended .rmg-lock-prompt,
-.rmg-ended .rmg-controls {
-  display: none;
-}
-
 /* The panel shows page content, so it uses the page colors of the active theme */
 .rmg-panel-box {
   display: flex;
@@ -2351,6 +2327,45 @@ html.rmg-open .cursor-canvas {
 
 .rmg-panel-body :focus-visible {
   outline-color: var(--color-accent, var(--color-primary));
+}
+
+/* Result at the top of the Finish panel: dark like the panel bar in both themes */
+.rmg-panel-body .rmg-result {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1rem;
+  background: #0b1222;
+  border: 1px solid var(--rmg-line);
+  border-radius: 10px;
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  text-align: center;
+}
+
+.rmg-result-title {
+  margin: 0 0 0.85rem;
+  color: var(--rmg-cyan);
+  font-family: var(--rmg-mono);
+  font-size: 1.4rem;
+}
+
+.rmg-result-stats,
+.rmg-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rmg-result-actions {
+  margin: 0;
+  gap: 0.6rem;
+}
+
+.rmg-panel-body .rmg-result :focus-visible {
+  outline-color: var(--rmg-cyan);
 }
 
 /* ---- Touch controls ---- */
