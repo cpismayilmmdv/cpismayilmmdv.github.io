@@ -101,6 +101,7 @@
     }
     this.ui.closeMenu();
     this.ui.closePanel();
+    this.ui.closeEnd();
     this.ui.hideHint();
     this.root.remove();
     document.documentElement.classList.remove("rmg-open");
@@ -120,6 +121,8 @@
     this.currentHint = null;
     this.respawning = false;
     this.nearTerminal = null;
+    this.finished = false;     // the last terminal has been opened
+    this.endPending = false;   // the end screen comes when the last terminal's panel closes
     this.endAutoRun();
     this.autoUsed = false;
     this.ui.setAutoUsed(false);
@@ -164,7 +167,7 @@
   };
 
   Game.prototype.updateLockPrompt = function () {
-    const show = !this.isTouch && this.isOpen && !this.paused && !this.ui.panelOpen() &&
+    const show = !this.isTouch && this.isOpen && !this.paused && !this.ui.panelOpen() && !this.ui.endOpen() &&
       document.pointerLockElement !== this.canvas;
     this.ui.setLockPrompt(show);
   };
@@ -308,14 +311,7 @@
     if (!island) return;
     this.island = island;
     this.ui.setStage(island.stage, this.level.totalStages, island.name);
-    if (this.visitedIslands.has(island.id)) return;
     this.visitedIslands.add(island.id);
-    // On the last open island, tell the visitor that more islands will come
-    const open = this.level.islands.filter((i) => i.open);
-    const last = open[open.length - 1];
-    if (island === last && open.length < this.level.islands.length && this.visitedIslands.size > 1) {
-      this.ui.toast("More islands are coming soon", "info");
-    }
   };
 
   // ---- Terminals ----
@@ -343,14 +339,47 @@
       this.openedTerminals.add(t.stage);
       if (info.achievement) this.ui.toast("Achievement unlocked: " + info.achievement, "achievement");
     }
+    // The last stage's terminal ends the run: the time stops here, and the end
+    // screen follows when its panel is closed
+    if (t.stage === this.level.totalStages && !this.finished) {
+      this.finished = true;
+      this.endPending = true;
+      this.finalTime = this.time;
+    }
     this.updateLockPrompt();
   };
 
   Game.prototype.closeTerminal = function () {
     this.ui.closePanel();
     this.root.focus({ preventScroll: true });
+    if (this.endPending && !this.paused) {
+      this.showEnd();
+      return;
+    }
     if (!this.paused) this.startLoop();
     this.updateLockPrompt();
+  };
+
+  // ---- End screen ----
+  Game.prototype.showEnd = function () {
+    this.endPending = false;
+    this.stopLoop();
+    this.endAutoRun();
+    this.releaseLock();
+    this.ui.hideHint();
+    this.ui.setPrompt(false);
+    this.ui.setTime(this.finalTime);
+    this.ui.openEnd({ time: this.finalTime, falls: this.falls, autoUsed: this.autoUsed });
+    this.ui.toast("Achievement unlocked: All stages cleared", "achievement");
+    this.updateLockPrompt();
+    this.render();
+  };
+
+  // A new run from the first island: timer, falls, checkpoints and progress reset
+  Game.prototype.playAgain = function () {
+    this.ui.closeEnd();
+    this.resetRun();
+    this.resume();
   };
 
   // ---- Respawn and skipping ----
@@ -405,7 +434,7 @@
 
   // Bit runs by itself to the terminal of the next island not reached yet
   Game.prototype.startAutoRun = function () {
-    if (this.autoRun.active() || this.respawning) return;
+    if (this.autoRun.active() || this.respawning || this.ui.endOpen()) return;
     const plan = this.autoRun.start(this.player, this.visitedIslands);
     if (!plan) return;
     this.autoUsed = true;
@@ -454,7 +483,7 @@
 
   // ---- Pause menu ----
   Game.prototype.pause = function () {
-    if (!this.isOpen || this.paused) return;
+    if (!this.isOpen || this.paused || this.ui.endOpen()) return;
     if (this.ui.panelOpen()) this.ui.closePanel();
     this.paused = true;
     this.stopLoop();
@@ -469,6 +498,11 @@
     if (!this.isOpen) return;
     this.ui.closeMenu();
     this.paused = false;
+    if (this.endPending) {
+      // The last terminal was closed by the pause: show the end screen now
+      this.showEnd();
+      return;
+    }
     this.root.focus({ preventScroll: true });
     this.requestFullscreen(); // a click on Resume is a user gesture, so this is allowed
     this.requestLock();
@@ -499,6 +533,10 @@
       if (this.options.returnFocus) this.options.returnFocus.focus();
     });
     this.ui.panelClose.addEventListener("click", () => this.closeTerminal());
+    const e = this.ui.endButtons;
+    e.again.addEventListener("click", () => this.playAgain());
+    e.classic.addEventListener("click", () => b.classic.click());
+    e.quit.addEventListener("click", () => b.quit.click());
     this.ui.pauseBtn.addEventListener("click", () => this.pause());
 
     // Hold to skip with a mouse, pen or finger
@@ -524,7 +562,7 @@
         }
         return;
       }
-      if (this.ui.menuOpen()) return; // the menu buttons handle the keyboard
+      if (this.ui.menuOpen() || this.ui.endOpen()) return; // the dialog buttons handle the keyboard
       if (e.key === "Escape") {
         e.preventDefault();
         this.pause();
@@ -566,7 +604,7 @@
       this.lookY += e.movementY || 0;
     };
     this.onCanvasClick = () => {
-      if (this.paused || this.ui.panelOpen()) return;
+      if (this.paused || this.ui.panelOpen() || this.ui.endOpen()) return;
       this.requestFullscreen();
       this.requestLock();
     };

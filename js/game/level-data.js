@@ -19,8 +19,8 @@ window.RoadmapGame.levelData = {
     { id: "memory", name: "Memory", stage: 2, pos: [0, 7, -127], size: [16, 2, 16], open: true },
     { id: "workshop", name: "Workshop", stage: 3, pos: [0, 8, -203.1], size: [18, 2, 18], open: true },
     { id: "toolbox", name: "Toolbox", stage: 4, pos: [0, 26.5, -294.4], size: [18, 2, 18], open: true },
-    { id: "arena", name: "Arena", stage: 5, pos: [-32, 38, -350], size: [20, 2, 20], open: false },
-    { id: "finish", name: "Finish", stage: 6, pos: [18, 47, -398], size: [18, 2, 18], open: false },
+    { id: "arena", name: "Arena", stage: 5, pos: [-32, 38, -350], size: [20, 2, 20], open: true },
+    { id: "finish", name: "Finish", stage: 6, pos: [10, 40, -377], size: [18, 2, 18], open: true },
   ],
 
   // Platform types: normal, narrow (beam), wall, low (knee-high obstacle to vault),
@@ -87,6 +87,29 @@ window.RoadmapGame.levelData = {
     { type: "wall", pos: [-2.8, 25.25, -277.6], size: [3, 4.5, 3.6] },
     { type: "wall", pos: [2.8, 25.25, -277.6], size: [3, 4.5, 3.6] },
     { type: "ledge", pos: [0, 24.25, -281.4], size: [9, 6.5, 4] },
+
+    // ---- Toolbox to Arena: the hardest course, every move mixed ----
+    // a) A 7.6 m sprint-jump gap from the far edge of Toolbox
+    { type: "normal", pos: [3, 26.5, -322.5], size: [4, 2, 23] },
+    // b) A vault followed closely by a slide (long runout, so a held slide stays on)
+    { type: "low", pos: [3, 27.775, -316.5], size: [4, 0.55, 0.6] },
+    { type: "lowbeam", pos: [3, 29.7, -322], size: [4, 3, 1.2] },
+    // c) After the moving platform (see "movers"): a landing, then
+    // d) a narrow beam toward Arena
+    { type: "normal", pos: [3, 26.5, -353], size: [6, 2, 6] },
+    { type: "narrow", pos: [-4, 27.2, -353], size: [8, 0.6, 0.6] },
+    // e) A tall wall-jump shaft (walls on both sides of the path)
+    { type: "normal", pos: [-11.5, 26.5, -353], size: [7, 2, 9] },
+    { type: "wall", pos: [-13, 31.75, -350.2], size: [4, 8.5, 3] },
+    { type: "wall", pos: [-13, 31.75, -355.8], size: [4, 8.5, 3] },
+    { type: "normal", pos: [-16.5, 35, -353], size: [3, 2, 8] },
+    // f) A ledge to grab and climb, level with Arena
+    { type: "ledge", pos: [-20, 36, -353], size: [4, 6, 6] },
+
+    // ---- Arena to Finish: a short, easy victory walk with two small hops ----
+    { type: "normal", pos: [-26, 38, -366], size: [4, 2, 12] },
+    { type: "normal", pos: [-26, 39, -377], size: [6, 2, 6] },
+    { type: "normal", pos: [-10.25, 40, -377], size: [22.5, 2, 3] },
   ],
 
   // Moving platforms: slide back and forth between "pos" and "to" (centers),
@@ -94,6 +117,7 @@ window.RoadmapGame.levelData = {
   // while standing on one and keeps its speed when jumping off.
   movers: [
     { id: "mp1", pos: [0, 22.7, -241], to: [0, 22.7, -251], size: [3, 0.6, 3], speed: 3 },
+    { id: "mp2", pos: [3, 27.2, -337], to: [3, 27.2, -347], size: [3, 0.6, 3], speed: 3 },
   ],
 
   // Glowing pads; touching one saves it as the respawn point
@@ -114,6 +138,13 @@ window.RoadmapGame.levelData = {
     { id: "cp14", pos: [0, 23, -256], yaw: 0 },
     { id: "cp15", pos: [0, 23, -274.4], yaw: 0 },
     { id: "cp16", pos: [0, 27.5, -288.8], yaw: 0 },
+    { id: "cp17", pos: [3, 27.5, -313.5], yaw: 0 },
+    { id: "cp18", pos: [3, 27.5, -331.5], yaw: 0 },
+    { id: "cp19", pos: [3, 27.5, -353], yaw: Math.PI / 2 },
+    { id: "cp20", pos: [-9.6, 27.5, -353], yaw: Math.PI / 2 },
+    { id: "cp21", pos: [-16.5, 36, -353], yaw: Math.PI / 2 },
+    { id: "cp22", pos: [-24.5, 39, -353], yaw: Math.PI / 2 },
+    { id: "cp23", pos: [-26, 40, -377], yaw: -Math.PI / 2 },
   ],
 
   // Terminals show a copy of that stage's section from roadmap.html.
@@ -123,7 +154,13 @@ window.RoadmapGame.levelData = {
     { island: "memory", stage: 2, pos: [0, 8, -131], yaw: 0, stand: [0, 8, -129.2], checkpoint: "cp6" },
     { island: "workshop", stage: 3, pos: [0, 9, -207], yaw: 0, stand: [0, 9, -205.2], checkpoint: "cp10" },
     { island: "toolbox", stage: 4, pos: [0, 27.5, -298.8], yaw: 0, stand: [0, 27.5, -297], checkpoint: "cp16" },
+    { island: "arena", stage: 5, pos: [-29, 39, -353], yaw: Math.PI / 2, stand: [-27.2, 39, -353], checkpoint: "cp22" },
+    { island: "finish", stage: 6, pos: [13, 41, -377], yaw: -Math.PI / 2, stand: [11.2, 41, -377], checkpoint: null },
   ],
+
+  // The finish arch: a glowing half ring over the path onto Finish, with a few
+  // floating lights around it (the lights are off with reduced motion)
+  celebration: { island: "finish", pos: [4, 41, -377], radius: 2.6, particles: 36 },
 
   // Auto-run ("Hold to skip"): one safe route to each island, as waypoints.
   // "via" says how Bit gets to that point from the one before:
@@ -220,6 +257,45 @@ window.RoadmapGame.levelData = {
         { via: "jump", pos: [0, 27.5, -280.4] },
         { via: "run", pos: [0, 27.5, -283.1] },
         { via: "jump", pos: [0, 27.5, -287.3] },    //    to Toolbox
+      ],
+    },
+    {
+      to: "arena",
+      points: [
+        { via: "run", pos: [2, 27.5, -297.5] },     // around the Toolbox terminal
+        { via: "run", pos: [3, 27.5, -303.1] },
+        { via: "jump", pos: [3, 27.5, -312.5] },    // a) wide gap
+        { via: "run", pos: [3, 27.5, -315.6] },     // b) vault, then slide
+        { via: "vault", pos: [3, 27.5, -317.4] },
+        { via: "run", pos: [3, 27.5, -320.6] },
+        { via: "slide", pos: [3, 27.5, -323.6] },
+        { via: "run", pos: [3, 27.5, -333.6] },
+        { via: "board", mover: "mp2", pos: [3, 27.5, -337] }, // c) moving platform
+        { via: "ride", mover: "mp2", pos: [3, 27.5, -347] },
+        { via: "jump", pos: [3, 27.5, -352] },
+        { via: "run", pos: [3, 27.5, -353] },
+        { via: "run", pos: [-9.6, 27.5, -353] },    // d) narrow beam
+        { via: "run", pos: [-13, 27.5, -353] },     // e) wall-jump shaft
+        { via: "walljump", pos: [-13, 29, -352] },
+        { via: "walljump", pos: [-13, 30.7, -354] },
+        { via: "walljump", pos: [-13, 32.4, -352] },
+        { via: "walljump", pos: [-13, 34.1, -354] },
+        { via: "jump", pos: [-13, 36, -350.6] },    //    onto a wall top
+        { via: "run", pos: [-14.8, 36, -350.6] },
+        { via: "run", pos: [-17.4, 36, -353] },     // f) ledge
+        { via: "climb", pos: [-18.5, 39, -353] },
+        { via: "run", pos: [-24.5, 39, -353] },     //    onto Arena
+      ],
+    },
+    {
+      to: "finish",
+      points: [
+        { via: "run", pos: [-26, 39, -359.5] },     // past the Arena terminal
+        { via: "run", pos: [-26, 39, -371.6] },     // bridge
+        { via: "jump", pos: [-26, 40, -376] },      // first small hop
+        { via: "run", pos: [-23.4, 40, -377] },
+        { via: "jump", pos: [-20.5, 41, -377] },    // second small hop
+        { via: "run", pos: [4, 41, -377] },         // under the finish arch
       ],
     },
   ],

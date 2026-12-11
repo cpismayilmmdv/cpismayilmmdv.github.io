@@ -140,7 +140,30 @@
     this.panel.append(this.panelBox);
     this.panel.addEventListener("keydown", (e) => trapFocus(this.panel, e));
 
-    root.append(hud, this.fadeEl, this.menu, this.panel);
+    // ---- End screen: shown once all stages are cleared ----
+    this.end = el("div", "rmg-dialog rmg-end");
+    this.end.setAttribute("role", "dialog");
+    this.end.setAttribute("aria-modal", "true");
+    this.end.setAttribute("aria-labelledby", "rmg-end-title");
+    this.end.hidden = true;
+    const endBox = el("div", "rmg-dialog-box rmg-menu-box rmg-end-box");
+    const endTitle = el("h2", "rmg-menu-title", "All stages cleared");
+    endTitle.id = "rmg-end-title";
+    this.endStats = el("ul", "rmg-end-stats");
+    this.endButtons = {};
+    const endList = el("div", "rmg-menu-actions");
+    [["again", "Play again"], ["classic", "Classic view"], ["quit", "Quit"]].forEach(([key, label]) => {
+      const b = el("button", "rmg-btn" + (key === "again" ? " rmg-btn-primary" : ""), label);
+      b.type = "button";
+      b.dataset.action = key;
+      this.endButtons[key] = b;
+      endList.append(b);
+    });
+    endBox.append(endTitle, this.endStats, endList);
+    this.end.append(endBox);
+    this.end.addEventListener("keydown", (e) => trapFocus(this.end, e));
+
+    root.append(hud, this.fadeEl, this.menu, this.panel, this.end);
 
     // ---- Touch controls ----
     this.touch = {
@@ -365,6 +388,31 @@
 
   UI.prototype.menuOpen = function () {
     return !this.menu.hidden;
+  };
+
+  // ---- End screen ----
+  UI.prototype.openEnd = function (result) {
+    const m = Math.floor(result.time / 60);
+    const sec = Math.floor(result.time % 60);
+    const lines = [
+      `Time ${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`,
+      `Falls ${result.falls}`,
+    ];
+    if (result.autoUsed) lines.push("Auto-run used");
+    this.endStats.replaceChildren(...lines.map((text) => el("li", "rmg-chip", text)));
+    if (result.autoUsed) this.endStats.lastChild.classList.add("rmg-auto-used");
+    this.root.classList.add("rmg-ended");
+    this.end.hidden = false;
+    this.endButtons.again.focus();
+  };
+
+  UI.prototype.closeEnd = function () {
+    this.end.hidden = true;
+    this.root.classList.remove("rmg-ended");
+  };
+
+  UI.prototype.endOpen = function () {
+    return !this.end.hidden;
   };
 
   // ---- Terminal panel: shows a copy of a stage section ----

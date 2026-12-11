@@ -2248,6 +2248,30 @@ html.rmg-open .cursor-canvas {
   background: #67e8f9;
 }
 
+/* End screen: the result as chips; the HUD (with the achievement toast) stays visible above it */
+.rmg-end-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rmg-ended .rmg-hud {
+  z-index: 3;
+}
+
+.rmg-ended .rmg-skip,
+.rmg-ended .rmg-pause-btn,
+.rmg-ended .rmg-hint,
+.rmg-ended .rmg-prompt,
+.rmg-ended .rmg-lock-prompt,
+.rmg-ended .rmg-controls {
+  display: none;
+}
+
 /* The panel shows page content, so it uses the page colors of the active theme */
 .rmg-panel-box {
   display: flex;

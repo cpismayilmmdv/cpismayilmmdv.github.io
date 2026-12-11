@@ -205,6 +205,8 @@
       mover: new THREE.MeshLambertMaterial({ flatShading: true }),
       rail: new THREE.LineDashedMaterial({ dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0.6 }),
       halo: new THREE.SpriteMaterial({ map: T.halo, transparent: true, depthWrite: false, opacity: 0.55 }),
+      arch: new THREE.MeshBasicMaterial(),
+      sparks: new THREE.PointsMaterial({ map: T.halo, size: 0.35, vertexColors: true, transparent: true, depthWrite: false }),
     };
 
     this.buildSky();
@@ -215,6 +217,7 @@
     (level.movers || []).forEach((m) => this.buildMover(m));
     level.checkpoints.forEach((cp) => this.buildCheckpoint(cp));
     level.terminals.forEach((t) => this.buildTerminal(t));
+    if (level.celebration) this.buildCelebration(level.celebration);
     this.setTheme(theme);
   }
 
@@ -461,6 +464,64 @@
     this.addCollider([t.pos[0], t.pos[1] + 0.9, t.pos[2]], [0.9, 1.8, 0.9], "terminal");
   };
 
+  // The finish arch: a glowing half ring on two posts, and a few lights that
+  // float up around it (not built with reduced motion)
+  World.prototype.buildCelebration = function (c) {
+    const group = new THREE.Group();
+    group.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(c.radius, 0.14, 6, 28, Math.PI), this.mats.arch);
+    arch.rotation.y = Math.PI / 2; // across the path, which runs along x
+    arch.position.y = 0.6;
+    group.add(arch);
+    [-1, 1].forEach((side) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.6, 6), this.mats.kiosk);
+      post.position.set(0, 0.3, side * c.radius);
+      group.add(post);
+      this.addCollider([c.pos[0], c.pos[1] + 0.3, c.pos[2] + side * c.radius], [0.5, 0.6, 0.5], "post");
+    });
+    const halo = new THREE.Sprite(this.mats.halo);
+    halo.scale.set(4, 4, 1);
+    halo.position.y = c.radius + 0.6;
+    group.add(halo);
+    this.scene.add(group);
+    this.celebration = { group, sparks: null };
+    if (this.reduceMotion || !c.particles) return;
+
+    // Each light rises slowly from the ground to "height", then starts again
+    const n = c.particles;
+    const height = c.radius + 2.5;
+    const pos = new Float32Array(n * 3);
+    const colors = new Float32Array(n * 3);
+    const seeds = [];
+    let s = 11;
+    const rand = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < n; i++) {
+      seeds.push({
+        x: (rand() - 0.5) * 7, z: (rand() - 0.5) * (c.radius * 2 + 3),
+        phase: rand() * height, speed: 0.35 + rand() * 0.4, sway: rand() * Math.PI * 2,
+      });
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const sparks = new THREE.Points(geo, this.mats.sparks);
+    sparks.frustumCulled = false;
+    group.add(sparks);
+    this.celebration.sparks = { points: sparks, seeds, height };
+    this.updateCelebration();
+  };
+
+  World.prototype.updateCelebration = function () {
+    const sp = this.celebration && this.celebration.sparks;
+    if (!sp) return;
+    const attr = sp.points.geometry.attributes.position;
+    sp.seeds.forEach((p, i) => {
+      const y = (p.phase + this.time * p.speed) % sp.height;
+      attr.setXYZ(i, p.x + Math.sin(this.time * 0.8 + p.sway) * 0.3, y, p.z + Math.cos(this.time * 0.7 + p.sway) * 0.3);
+    });
+    attr.needsUpdate = true;
+  };
+
   World.prototype.setTheme = function (theme) {
     const P = PALETTES[theme] || PALETTES.light;
     this.palette = P;
@@ -518,6 +579,17 @@
     M.rail.color.setHex(P.edge);
     M.halo.opacity = P.stars ? 0.6 : 0.3;
     this.terminalMeshes.forEach((t) => t.screenMat.color.setHex(P.screen));
+    M.arch.color.setHex(P.stars ? P.screen : P.pad);
+    // Floating lights in the two accent colors of the theme
+    const sparks = this.celebration && this.celebration.sparks;
+    if (sparks) {
+      const colors = sparks.points.geometry.attributes.color;
+      const a = new THREE.Color(P.stars ? P.screen : P.trace);
+      const b = new THREE.Color(P.pad);
+      for (let i = 0; i < colors.count; i++) colors.setXYZ(i, ...(i % 2 ? b : a).toArray());
+      colors.needsUpdate = true;
+      M.sparks.opacity = P.stars ? 0.9 : 0.8;
+    }
     this.refreshCheckpoints(this.activeCheckpoint);
   };
 
@@ -536,6 +608,7 @@
   World.prototype.update = function (dt) {
     this.time += dt;
     if (this.reduceMotion) return;
+    this.updateCelebration();
     this.terminalMeshes.forEach((t, i) => {
       t.ring.position.y = 2.35 + Math.sin(this.time * 2 + i) * 0.08;
       t.ring.rotation.y += dt * 1.2;

@@ -12,7 +12,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
 | About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
-| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game (first part: the Boot, Memory, Workshop and Toolbox islands) |
+| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game with the same six stages as islands |
 
 Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
 
@@ -108,13 +108,23 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 
 ## RoadMap 3D game
 
-"Play the game" turns the portfolio into a 3D world: Bit runs and jumps across floating low-poly islands, and terminals on the islands show parts of the portfolio. This first part has four islands, **Boot** (with a small practice area), **Memory**, **Workshop** and **Toolbox**, joined by parkour courses with checkpoints. The course from Memory to Workshop mixes the moves taught before: a narrow beam, a wider sprint-jump gap, a vault followed directly by a slide, and a ledge to climb. The course from Workshop to Toolbox is harder: a long wall-jump climb between two sets of walls, a moving platform, then a sprint-jump to a small pillar, a short wall-jump shaft and a ledge grab. The last two islands, Arena and Finish, are visible in the distance and will be added later.
+"Play the game" turns the portfolio into a 3D world: Bit runs and jumps across six floating low-poly islands, one for each stage, and a terminal on each island shows that part of the portfolio. The islands are joined by parkour courses with checkpoints:
+
+1. **Boot to Memory:** a small practice area, then one move at a time (jump, high jump, sprint-jump, vault, slide, ledge grab, wall jump), each with a hint the first time it is needed.
+2. **Memory to Workshop:** the moves mixed: a narrow beam, a wider sprint-jump gap, a vault followed directly by a slide, and a ledge to climb.
+3. **Workshop to Toolbox:** harder: a long wall-jump climb between two sets of walls, a moving platform, a sprint-jump to a small pillar, a short wall-jump shaft and a ledge grab.
+4. **Toolbox to Arena:** the hardest course, with a checkpoint after every section: a 7.6 m sprint-jump gap, a vault closely followed by a slide, a moving platform, a narrow beam, a tall wall-jump shaft and a ledge to climb onto Arena.
+5. **Arena to Finish:** a short, easy victory walk over a bridge with two small hops, ending under a glowing arch on the Finish island.
+
+The game is short: it is meant to take about three minutes to play by hand (the course to Arena, the longest, about one minute; the walk to Finish about fifteen seconds). Holding "Hold to skip" from the start reaches the end screen in about one minute.
 
 - **Loading:** Three.js and the game files load only when "Play the game" is pressed, one after another, and only once per visit. The game needs WebGL; without it, or if the files cannot be loaded, a short message offers the Classic view instead.
 - **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
 - **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (starts the auto-run described below, for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game.
-- **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc.
-- **HUD:** the current stage, a timer, a falls counter, achievement pop-ups for each terminal and for the first time each move is used, and hints the first time a move is needed.
+- **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc. Links in the panel work as in the Classic view (the profile links and the GitHub link open in a new tab). The "Replay from the start" button of Stage 6 is left out of the panel; the end screen has "Play again" instead.
+- **End screen:** closing the Finish terminal for the first time ends the run. The end screen shows "All stages cleared", the total time (it stops when the Finish terminal is opened), the number of falls and, if it was used, the "Auto-run used" mark, with the buttons **Play again** (a new run from Boot: timer, falls and checkpoints reset), **Classic view** and **Quit**. An "All stages cleared" achievement appears with it.
+- **Finish celebration:** a glowing arch over the path onto Finish, with a few lights floating up around it in the theme colors. With reduced motion, the lights are not shown.
+- **HUD:** the current stage (for example "Stage 5 / 6: Arena"), a timer, a falls counter, achievement pop-ups for each terminal and for the first time each move is used, and hints the first time a move is needed.
 - **Themes:** the light theme is a day with a sun; the dark theme is a night with stars and glowing traces. The scene follows the site's theme.
 - **Reduced motion:** no camera shake, no bobbing and no fade; the game stays playable.
 
@@ -147,11 +157,11 @@ Jumps also work for a moment after running off an edge, and a jump pressed just 
 
 ### Hold to skip
 
-Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. The hold time is the constant `HOLD_SECONDS` at the top of `js/game/autorun.js`. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges, wall-jumps up the shafts and waits for a moving platform before riding it, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
+Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet (once every island has been reached, to the Finish terminal). A bar on the button fills while it is held; letting go earlier does nothing. The hold time is the constant `HOLD_SECONDS` at the top of `js/game/autorun.js`. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges, wall-jumps up the shafts and waits for a moving platform before riding it, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
 
-### Adding an island
+### Changing the level
 
-The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb, walljump, or board and ride for a moving platform). Moving platforms are listed in `movers`, each with a start, an end, a size and a speed. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
+The level is data only, in `js/game/level-data.js`. An island with `open: false` is shown as a dark, unreachable silhouette (all six are open now). To open an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb, walljump, or board and ride for a moving platform). Moving platforms are listed in `movers`, each with a start, an end, a size and a speed. `celebration` places the finish arch. The terminal of the last stage (`totalStages`) is the one that ends the run. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
 
 ### Three.js license
 
