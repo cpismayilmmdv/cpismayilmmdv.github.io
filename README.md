@@ -28,6 +28,7 @@ Every page has the same navigation bar (Home, About, Projects, and a light/dark 
 │   ├── main.js           # Shared behavior: mobile menu, active nav link, footer year
 │   ├── theme.js          # Light/dark theme switch, loaded in <head> on every page
 │   ├── effects.js        # Section reveal on scroll and theme button animation (every page)
+│   ├── cursor.js         # Pointer effect: mouse trail and click/tap ripples (every page)
 │   └── lightbox.js       # Certificate lightbox, loaded only on about.html
 ├── images/
 │   ├── profile-placeholder.svg
@@ -63,6 +64,8 @@ The two themes have their own style: the light theme is a warm "notebook" look (
 ## Interaction effects
 
 Navigation links get an animated underline, cards lift with a warm shadow (light) or a cyan glow (dark), buttons have a small press effect, and the theme button spins when clicked. `js/effects.js` fades headings and cards in as they scroll into view; without JavaScript everything is shown normally. All movement is turned off for visitors who prefer reduced motion.
+
+`js/cursor.js` adds a subtle pointer effect on a full-screen canvas that never blocks clicks: with a mouse, a short fading trail and a ripple on each click (and a slow ripple when the pointer pauses); on touch devices, one ripple per tap. Its colors follow the theme, and it is off for visitors who prefer reduced motion.
 
 ## ICPC certificate lightbox
 

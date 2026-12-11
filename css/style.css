@@ -1276,3 +1276,31 @@ body {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   14. Pointer effect canvas (drawn by js/cursor.js)
+   ========================================================================== */
+
+/* One full-screen layer on top of everything. It ignores the pointer,
+   so clicks, text selection, scrolling and the lightbox work as before. */
+.cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+/* Extra safety: never shown for reduced motion or in print */
+@media (prefers-reduced-motion: reduce) {
+  .cursor-canvas {
+    display: none;
+  }
+}
+
+@media print {
+  .cursor-canvas {
+    display: none;
+  }
+}
