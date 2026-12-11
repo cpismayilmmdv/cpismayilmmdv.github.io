@@ -14,7 +14,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
 | RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game with the same six stages as islands |
 
-Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
+Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has icon links to this repository, my LinkedIn profile and my email.
 
 ## Folder structure
 
