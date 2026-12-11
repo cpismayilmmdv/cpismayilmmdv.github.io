@@ -1870,3 +1870,504 @@ body {
     display: block;
   }
 }
+
+/* ==========================================================================
+   16. RoadMap 3D game (roadmap.html, js/game/): start buttons, overlay, HUD,
+       pause menu, terminal panel and touch controls.
+       The overlay (.rmg-root) exists only while the game is open.
+   ========================================================================== */
+.roadmap-page .rm-start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.roadmap-page .rm-start-actions .btn {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.roadmap-page .rm-start-actions .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+.roadmap-page .rm-game-status {
+  min-height: 1.5em;
+  margin: 0.75rem auto 0;
+  max-width: 34rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.roadmap-page .rm-game-status:empty {
+  margin-top: 0;
+}
+
+/* While the game is open, the page behind it does not scroll */
+html.rmg-open,
+html.rmg-open body {
+  overflow: hidden;
+}
+
+html.rmg-open .cursor-canvas {
+  display: none;
+}
+
+.rmg-root {
+  --rmg-ink: #e2e8f0;
+  --rmg-cyan: #22d3ee;
+  --rmg-green: #4ade80;
+  --rmg-chip: rgba(2, 6, 23, 0.78);
+  --rmg-line: rgba(34, 211, 238, 0.45);
+  --rmg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #020617;
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rmg-root:focus {
+  outline: none;
+}
+
+.rmg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rmg-root :focus-visible {
+  outline: 3px solid var(--rmg-cyan);
+  outline-offset: 3px;
+}
+
+/* ---- HUD: monospace chips, readable over the day and the night sky ---- */
+.rmg-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rmg-chip {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  background: var(--rmg-chip);
+  border: 1px solid var(--rmg-line);
+  border-radius: 6px;
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.rmg-stage {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--rmg-cyan);
+}
+
+.rmg-stats {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rmg-pause-btn {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rmg-pause-btn:hover {
+  border-color: var(--rmg-cyan);
+}
+
+.rmg-toasts {
+  position: absolute;
+  top: 4.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+}
+
+.rmg-toast {
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  background: var(--rmg-chip);
+  border: 1px solid var(--rmg-green);
+  border-radius: 999px;
+  color: var(--rmg-green);
+  font-weight: 700;
+  text-align: center;
+  transition: opacity 0.25s ease;
+}
+
+.rmg-toast-checkpoint,
+.rmg-toast-info {
+  border-color: var(--rmg-cyan);
+  color: var(--rmg-cyan);
+}
+
+.rmg-toast.is-leaving {
+  opacity: 0;
+}
+
+.rmg-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5rem;
+  transform: translateX(-50%);
+  max-width: min(36rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: var(--rmg-chip);
+  border-left: 3px solid var(--rmg-cyan);
+  border-radius: 6px;
+  color: var(--rmg-ink);
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.rmg-hint.is-visible {
+  opacity: 1;
+}
+
+.rmg-prompt {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--rmg-chip);
+  border: 1px solid var(--rmg-cyan);
+  border-radius: 6px;
+  color: var(--rmg-cyan);
+  font-weight: 700;
+}
+
+.rmg-lock-prompt {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: var(--rmg-chip);
+  border: 1px dashed var(--rmg-line);
+  border-radius: 6px;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rmg-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  background: var(--rmg-chip);
+  border-radius: 6px;
+  color: var(--rmg-ink);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.rmg-prompt[hidden],
+.rmg-lock-prompt[hidden],
+.rmg-dialog[hidden] {
+  display: none;
+}
+
+/* ---- Respawn fade ---- */
+.rmg-fade {
+  position: absolute;
+  inset: 0;
+  background: #020617;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.rmg-fade.is-on {
+  opacity: 1;
+}
+
+/* ---- Pause menu and terminal panel ---- */
+.rmg-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, 0.6);
+}
+
+.rmg-dialog-box {
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.rmg-menu-box {
+  max-width: 24rem;
+  padding: 1.5rem;
+  background: #0b1222;
+  border: 1px solid var(--rmg-line);
+}
+
+.rmg-menu-title {
+  margin: 0 0 1rem;
+  color: var(--rmg-cyan);
+  font-family: var(--rmg-mono);
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.rmg-menu-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.rmg-btn {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  background: transparent;
+  border: 2px solid var(--rmg-cyan);
+  border-radius: 8px;
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rmg-btn:hover {
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.rmg-btn-primary {
+  background: var(--rmg-cyan);
+  color: #04121a;
+}
+
+.rmg-btn-primary:hover {
+  background: #67e8f9;
+}
+
+/* The panel shows page content, so it uses the page colors of the active theme */
+.rmg-panel-box {
+  display: flex;
+  flex-direction: column;
+  max-width: 980px;
+  max-height: calc(100% - 1rem);
+  background: var(--color-bg);
+  border: 1px solid var(--rmg-line);
+  color: var(--color-text);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.rmg-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #0b1222;
+  border-radius: 10px 10px 0 0;
+}
+
+.rmg-panel-label {
+  margin: 0;
+  color: var(--rmg-cyan);
+  font-family: var(--rmg-mono);
+  font-weight: 700;
+}
+
+.rmg-panel-body {
+  overflow-y: auto;
+  padding: 1rem;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.rmg-panel-body:focus-visible {
+  outline-offset: -3px;
+}
+
+.rmg-panel-body .rm-stage {
+  box-shadow: none;
+}
+
+.rmg-panel-body :focus-visible {
+  outline-color: var(--color-accent, var(--color-primary));
+}
+
+/* ---- Touch controls ---- */
+.rmg-touch {
+  position: absolute;
+  inset: 0;
+}
+
+.rmg-look-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 40%;
+}
+
+.rmg-stick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: 60%;
+}
+
+.rmg-stick {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 3.5rem;
+  width: 120px;
+  height: 120px;
+  border: 2px solid var(--rmg-line);
+  border-radius: 50%;
+  background: rgba(2, 6, 23, 0.45);
+}
+
+.rmg-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: var(--rmg-cyan);
+  opacity: 0.85;
+}
+
+.rmg-touch-buttons {
+  position: absolute;
+  right: 1rem;
+  bottom: 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, 68px);
+  gap: 0.6rem;
+}
+
+.rmg-touch-btn {
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--rmg-cyan);
+  border-radius: 50%;
+  background: var(--rmg-chip);
+  color: var(--rmg-ink);
+  font-family: var(--rmg-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.rmg-t-jump {
+  background: var(--rmg-cyan);
+  color: #04121a;
+}
+
+.rmg-t-sprint[aria-pressed="true"] {
+  background: var(--rmg-green);
+  border-color: var(--rmg-green);
+  color: #04121a;
+}
+
+.rmg-t-use.is-ready {
+  border-color: var(--rmg-green);
+  color: var(--rmg-green);
+}
+
+.rmg-is-touch .rmg-controls {
+  bottom: 0.5rem;
+  font-size: 0.72rem;
+}
+
+.rmg-is-touch .rmg-hint {
+  bottom: auto;
+  top: 6.5rem;
+  max-width: min(26rem, calc(100% - 2rem));
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .rmg-chip {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .rmg-stage {
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+
+  .rmg-stats {
+    top: 0.5rem;
+    right: 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .rmg-toasts {
+    top: 3rem;
+  }
+}
+
+/* Phones in landscape: keep the stage name and stats on one line */
+@media (max-height: 500px) {
+  .rmg-toasts {
+    top: 3rem;
+  }
+
+  .rmg-touch-buttons {
+    bottom: 2.5rem;
+  }
+
+  .rmg-stick {
+    bottom: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rmg-toast,
+  .rmg-hint,
+  .rmg-fade {
+    transition: none;
+  }
+}

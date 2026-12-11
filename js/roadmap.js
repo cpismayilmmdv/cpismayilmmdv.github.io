@@ -5,6 +5,8 @@
 // "Bit", a HUD with progress and Previous/Next, keyboard/click/swipe controls,
 // achievement pop-ups and a "Show everything as a list" switch.
 // A button with class "rm-replay" inside a stage returns the game to Stage 1.
+// The start screen also offers "Play the game": the 3D game (js/game/) and
+// Three.js (js/vendor/three.min.js) are loaded only when that button is pressed.
 //
 // To add or unlock a stage, only the HTML changes: add a <section data-stage>
 // (with data-title and data-achievement) or remove its data-locked="true".
@@ -102,7 +104,11 @@
     <div class="rm-start">
       <div class="rm-start-bit">${BIT_SVG}</div>
       <p class="rm-start-text">Bit is ready to run through ${total} stages.</p>
-      <button type="button" class="btn btn-primary rm-start-btn">Press Start</button>
+      <div class="rm-start-actions">
+        <button type="button" class="btn btn-primary rm-play-game">Play the game</button>
+        <button type="button" class="btn btn-outline rm-start-btn">Classic view</button>
+      </div>
+      <p class="rm-game-status" role="status" aria-live="polite"></p>
       <p class="rm-hint">Keys: ← → to move, 1–${total} to jump. On touch screens, swipe on the track.</p>
     </div>
 
@@ -163,6 +169,8 @@
   const q = (selector) => game.querySelector(selector);
   const toggleBtn = q(".rm-view-toggle");
   const startBtn = q(".rm-start-btn");
+  const playBtn = q(".rm-play-game");
+  const gameStatus = q(".rm-game-status");
   const prevBtn = q(".rm-prev");
   const nextBtn = q(".rm-next");
   const bar = q(".rm-progress-bar");
@@ -335,8 +343,102 @@
     announce(on ? "Showing all stages as a list." : "Back to the game.");
   }
 
-  // ---- 6. Controls ----
+  // ---- 6. The 3D game: loaded on demand ----
+  const GAME_SCRIPTS = [
+    "js/vendor/three.min.js",
+    "js/game/level-data.js",
+    "js/game/world.js",
+    "js/game/player.js",
+    "js/game/camera.js",
+    "js/game/ui.js",
+    "js/game/game.js",
+  ];
+  const scriptLoads = {}; // src -> Promise, so each file loads only once
+
+  function loadScript(src) {
+    if (!scriptLoads[src]) {
+      scriptLoads[src] = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => {
+          delete scriptLoads[src]; // allow another try
+          script.remove();
+          reject(new Error("Could not load " + src));
+        };
+        document.head.append(script);
+      });
+    }
+    return scriptLoads[src];
+  }
+
+  // One after another, in order
+  function loadGame() {
+    return GAME_SCRIPTS.reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
+  }
+
+  function hasWebGL() {
+    try {
+      const canvas = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (canvas.getContext("webgl2") || canvas.getContext("webgl")));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // A copy of a stage's section for a game terminal (ids removed, so they stay unique)
+  function stageCopy(number) {
+    const s = stages[number - 1];
+    if (!s || s.locked) return null;
+    const node = s.el.cloneNode(true);
+    node.hidden = false;
+    node.classList.remove("rm-enter");
+    node.removeAttribute("aria-labelledby");
+    node.removeAttribute("id");
+    node.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    node.querySelectorAll("[tabindex]").forEach((n) => n.removeAttribute("tabindex"));
+    node.querySelectorAll(".rm-replay-item").forEach((n) => n.remove()); // only works in the Classic view
+    return { node, achievement: s.el.dataset.achievement || "" };
+  }
+
+  // Show a message under the start buttons and offer the Classic view
+  function gameProblem(text) {
+    playBtn.disabled = false;
+    gameStatus.textContent = text;
+    startBtn.focus();
+  }
+
+  let gameLoading = false;
+  function playGame() {
+    if (gameLoading) return;
+    if (!hasWebGL()) {
+      gameProblem("The 3D game needs WebGL, which this browser does not support. You can use the Classic view instead.");
+      return;
+    }
+    gameLoading = true;
+    playBtn.disabled = true;
+    gameStatus.textContent = "Loading the game...";
+    loadGame()
+      .then(() => {
+        gameStatus.textContent = "";
+        playBtn.disabled = false;
+        window.RoadmapGame.start({
+          getStage: stageCopy,
+          onClassic: start,
+          returnFocus: playBtn,
+        });
+      })
+      .catch(() => {
+        gameProblem("The game could not be loaded. You can use the Classic view instead.");
+      })
+      .finally(() => {
+        gameLoading = false;
+      });
+  }
+
+  // ---- 7. Controls ----
   startBtn.addEventListener("click", start);
+  playBtn.addEventListener("click", playGame);
   toggleBtn.addEventListener("click", () => setListMode(!listMode));
   prevBtn.addEventListener("click", () => goTo(nextOpen(current, -1)));
   nextBtn.addEventListener("click", () => goTo(nextOpen(current, 1)));
@@ -362,6 +464,7 @@
   // Keyboard: ← → for previous/next, 1–9 to jump. Ignored while typing or with modifier keys.
   document.addEventListener("keydown", (event) => {
     if (!started || listMode || event.defaultPrevented) return;
+    if (window.RoadmapGame && window.RoadmapGame.isOpen && window.RoadmapGame.isOpen()) return; // the 3D game has the keys
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target;
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;

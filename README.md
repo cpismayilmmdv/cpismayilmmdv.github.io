@@ -12,7 +12,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
 | About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
-| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button) |
+| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game (first part: the Boot and Memory islands) |
 
 Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
 
@@ -32,7 +32,16 @@ Every page has the same navigation bar (Home, About, Projects, RoadMap, and a li
 │   ├── effects.js        # Section reveal on scroll and theme button animation (every page)
 │   ├── cursor.js         # Pointer effect: mouse trail and click/tap ripples (every page)
 │   ├── lightbox.js       # Certificate lightbox, loaded only on about.html
-│   └── roadmap.js        # RoadMap game layer, loaded only on roadmap.html
+│   ├── roadmap.js        # RoadMap stage view (Classic view) and game loader, only on roadmap.html
+│   ├── game/             # RoadMap 3D game, loaded only when "Play the game" is pressed
+│   │   ├── level-data.js # The level as data: islands, platforms, checkpoints, terminals, hints
+│   │   ├── world.js      # Builds the 3D scene (islands, platforms, sky, lights, terminals)
+│   │   ├── player.js     # Bit: model, poses, movement and parkour physics (tuning values at the top)
+│   │   ├── camera.js     # Third-person follow camera
+│   │   ├── ui.js         # HUD, toasts, hints, pause menu, terminal panel, touch controls
+│   │   └── game.js       # Main loop; the only global is RoadmapGame
+│   └── vendor/
+│       └── three.min.js  # Three.js 0.149.0 (MIT license, see below)
 ├── images/
 │   ├── profile-placeholder.svg
 │   ├── icpc/             # ICPC certificate images (Azerbaijan Qualification and Regional Contest)
@@ -45,7 +54,7 @@ Every page has the same navigation bar (Home, About, Projects, RoadMap, and a li
 
 - HTML5
 - CSS3 (Flexbox, Grid, custom properties, media queries for the responsive layout)
-- JavaScript (no frameworks or libraries)
+- JavaScript (no frameworks; the RoadMap 3D game uses Three.js, stored in `js/vendor/`)
 - GitHub Pages for hosting
 
 ## Run locally
@@ -92,7 +101,54 @@ Each stage is written in `roadmap.html` as a normal `<section>` with these attri
 - `data-achievement`: the text of the achievement shown on the first visit (optional)
 - `data-locked="true"`: shows the stage as a locked "Coming soon" marker (no stage uses it now)
 
-`js/roadmap.js` reads every `[data-stage]` section and builds the game around them: a start screen, a progress bar, the track with one marker per stage and Bit the robot. It then shows one stage at a time. You can move with the Previous/Next buttons, the arrow keys, the number keys, a click on a marker, or a swipe on the track. Each stage shows an achievement pop-up on the first visit, and one more ("All stages cleared") appears once all six have been reached. A button with the class `rm-replay` returns the game to Stage 1; it stays hidden without JavaScript. To lock a stage again, add `data-locked="true"`. The page keeps no saved state. Without JavaScript, or after choosing "Show everything as a list", all stages are shown one after another.
+The start screen has two buttons: **Play the game** opens the 3D game below, and **Classic view** opens the stage view described here.
+
+`js/roadmap.js` reads every `[data-stage]` section and builds the Classic view around them: a start screen, a progress bar, the track with one marker per stage and Bit the robot. It then shows one stage at a time. You can move with the Previous/Next buttons, the arrow keys, the number keys, a click on a marker, or a swipe on the track. Each stage shows an achievement pop-up on the first visit, and one more ("All stages cleared") appears once all six have been reached. A button with the class `rm-replay` returns the game to Stage 1; it stays hidden without JavaScript. To lock a stage again, add `data-locked="true"`. The page keeps no saved state. Without JavaScript, or after choosing "Show everything as a list", all stages are shown one after another.
+
+## RoadMap 3D game
+
+"Play the game" turns the portfolio into a 3D world: Bit runs and jumps across floating low-poly islands, and terminals on the islands show parts of the portfolio. This first part has two islands, **Boot** (with a small practice area) and **Memory**, joined by a parkour course with checkpoints. The other four islands are visible in the distance and will be added later.
+
+- **Loading:** Three.js and the game files load only when "Play the game" is pressed, one after another, and only once per visit. The game needs WebGL; without it, or if the files cannot be loaded, a short message offers the Classic view instead.
+- **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
+- **Pause menu (Esc):** Resume, Restart from the last checkpoint, Skip to the next terminal (for anyone who finds a move too hard), Classic view and Quit. Leaving full screen or switching tabs also pauses the game.
+- **Terminals:** near a terminal, press E to open a panel with a copy of that stage's section from `roadmap.html`, so the text is written only once. Close it with the Close button or Esc.
+- **HUD:** the current stage, a timer, a falls counter, achievement pop-ups for each terminal and for the first time each move is used, and hints the first time a move is needed.
+- **Themes:** the light theme is a day with a sun; the dark theme is a night with stars and glowing traces. The scene follows the site's theme.
+- **Reduced motion:** no camera shake, no bobbing and no fade; the game stays playable.
+
+### Controls
+
+| Action | Keyboard and mouse | Touch screen |
+| --- | --- | --- |
+| Move | W A S D or arrow keys | Joystick on the left |
+| Look around | Mouse (after a click) | Drag on the right side |
+| Jump | Space (tap for a hop, hold for a higher jump) | Jump button |
+| Sprint | Shift | Sprint button (on/off) |
+| Slide | C while sprinting | Slide button |
+| Use a terminal | E | Use button |
+| Back to the last checkpoint | R | Pause menu |
+| Pause | Esc | Pause button |
+
+### Parkour moves
+
+- **Sprint-jump:** sprinting builds up a higher speed, and the speed at takeoff is kept in the air, so a sprint-jump goes much farther. The wide gaps need it.
+- **Variable jump:** a short tap gives a low hop, holding Space a higher jump.
+- **Wall jump:** jump at a wall and press Space again to kick off it; chain jumps between two facing walls to climb. Sliding down a wall is slowed.
+- **Ledge grab:** jump at a high ledge to hang from it, press W or Space to climb up, C to let go.
+- **Vault:** running into a knee-high block hops over it automatically.
+- **Slide:** press C while sprinting to slide under low beams.
+- **Landing roll:** after a high fall, Bit rolls and keeps most of its speed.
+
+Jumps also work for a moment after running off an edge, and a jump pressed just before landing still counts. Falling off the course returns Bit to the last checkpoint and adds 1 to the falls counter.
+
+### Adding an island
+
+The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows) and hints. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
+
+### Three.js license
+
+`js/vendor/three.min.js` is the unchanged classic build of [Three.js](https://threejs.org) version 0.149.0 (from the npm package `three@0.149.0`). It is copyright 2010-2023 Three.js Authors and released under the MIT license; the license header is kept at the top of the file. It is stored in this repository (no CDN), and the game uses classic scripts only, so `roadmap.html` also works when opened directly from the file system.
 
 ## Adding a project
 
