@@ -604,6 +604,37 @@ img {
   transform: scale(1.1);
 }
 
+/* GitHub, LinkedIn and email icons in one row */
+.footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* Light outline, visible on the dark footer in both themes */
+.footer-links a:focus-visible {
+  outline-color: var(--color-footer-text-hover);
+  border-radius: 4px;
+}
+
+/* Home page: one contact line just above the footer */
+.contact-line {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.contact-line p {
+  margin: 0;
+}
+
+.contact-line a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ==========================================================================
    9. Responsive
    ========================================================================== */
