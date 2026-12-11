@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal portfolio of Ismayil Mammadov">
+  <title>RoadMap | Ismayil Mammadov</title>
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <!-- Not deferred: sets the saved theme before the page is drawn -->
+  <script src="js/theme.js"></script>
+  <script src="js/main.js" defer></script>
+  <!-- roadmap.js runs before effects.js, so the reveal effect only sees the visible stage -->
+  <script src="js/roadmap.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/cursor.js" defer></script>
+</head>
+<body class="roadmap-page">
+  <!-- Navigation bar: keep identical on every page -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a href="index.html" class="logo">Ismayil<span>.</span></a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="roadmap.html">RoadMap</a></li>
+      </ul>
+      <!-- Light/dark theme switch (js/theme.js); the label is updated by the script -->
+      <button type="button" class="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Page title -->
+    <section class="page-header">
+      <div class="container">
+        <h1>The RoadMap</h1>
+        <p class="lead">Explore my portfolio as a game: run with Bit through the stages.</p>
+      </div>
+    </section>
+
+    <!-- RoadMap stages.
+         Each stage is a <section data-stage="N"> and is the only place its text lives.
+         Without JavaScript the stages show as a plain list. js/roadmap.js reads them and builds the game:
+         - data-title: short stage name shown on the track and in the progress bar
+         - data-achievement: name shown in the "Achievement unlocked" pop-up
+         - data-locked="true": the stage shows as a locked "Coming soon" marker (remove it to unlock) -->
+    <section class="section">
+      <div class="container">
+        <div class="roadmap" id="roadmap">
+          <div class="rm-stages">
+            <section class="rm-stage" data-stage="1" data-title="Boot" data-achievement="Booted up" aria-labelledby="stage-1-title">
+              <h2 id="stage-1-title" class="rm-stage-title">Stage 1: Boot</h2>
+              <div class="rm-boot">
+                <img src="images/profile-placeholder.svg" alt="Profile photo" class="hero-image">
+                <div class="rm-boot-text">
+                  <h3>Ismayil Mammadov</h3>
+                  <p class="lead">I'm a first-year Computer Science student at ADA University, aiming to build my career in AI. I graduated from high school with a silver medal. I'm also a competitive programmer and a three-time medalist at the National Olympiad in Informatics (NOI), and I was admitted to the university thanks to my NOI medals. I've qualified for the ICPC semifinal, representing ADA University.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="rm-stage" data-stage="2" data-title="Memory" data-achievement="Memory loaded" aria-labelledby="stage-2-title">
+              <h2 id="stage-2-title" class="rm-stage-title">Stage 2: Memory</h2>
+              <p>I'm a first-year Computer Science student at ADA University in Azerbaijan. I was admitted thanks to my NOI medals.</p>
+              <p>I loved playing video games in 7th and 8th grade, and then I started to wonder how a game is made. That question made me start programming. I tried C# and took a beginner C++ course, and in 8th grade I took part in the NOI for the first time, when I still barely understood how syntax works. Competitive programming soon became a huge interest, and it led me to study Computer Science.</p>
+              <p>Now my main focus is my studies. I want to keep a high GPA, take extra courses in machine learning and generative AI at Holberton School Azerbaijan, and prepare for the exams I will need to study abroad. Later, I want to do a master's degree in Europe, with a focus on AI. One day, I would also like to create my own video game.</p>
+              <p class="rm-stage-link"><a href="about.html" class="btn btn-outline btn-small">Open the full About page</a></p>
+            </section>
+
+            <section class="rm-stage" data-stage="3" data-title="Workshop" data-achievement="Workshop entered" aria-labelledby="stage-3-title">
+              <h2 id="stage-3-title" class="rm-stage-title">Stage 3: Workshop</h2>
+              <div class="card-grid">
+                <article class="card project-card">
+                  <a href="https://www.youtube.com/watch?v=bV412evQaZY&amp;t=2s" class="project-image" target="_blank" rel="noopener">
+                    <img src="images/projects/project1.jpg" alt="Logic gates project: AND, OR and NOT gates built with transistors on a breadboard"
+                         onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+                  </a>
+                  <div class="card-body">
+                    <span class="badge">Team project</span>
+                    <h3>Project 1: Logic Gates</h3>
+                    <p>Our team (Team 70) built three basic logic gates, AND, OR and NOT, using transistors on a breadboard.</p>
+                    <div class="card-actions">
+                      <a href="https://www.youtube.com/watch?v=bV412evQaZY&amp;t=2s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card project-card">
+                  <a href="https://www.youtube.com/watch?v=wITis4LL4bo&amp;t=2s" class="project-image" target="_blank" rel="noopener">
+                    <img src="images/projects/project2.jpg" alt="Hour of Code session at Zangilan District Secondary School No. 19"
+                         onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+                  </a>
+                  <div class="card-body">
+                    <span class="badge">Team project</span>
+                    <h3>Project 2: Hour of Code</h3>
+                    <p>Part of Hour of Code, also called Hour of AI. Our team taught 15 participants how to create small AI-based games.</p>
+                    <dl class="details">
+                      <div>
+                        <dt>Date</dt>
+                        <dd>27.11.2026</dd>
+                      </div>
+                      <div>
+                        <dt>Community</dt>
+                        <dd>Zangilan District Secondary School No. 19</dd>
+                      </div>
+                      <div>
+                        <dt>Tools</dt>
+                        <dd>Microsoft MakeCode, Hour of Code teaching materials</dd>
+                      </div>
+                    </dl>
+                    <div class="card-actions">
+                      <a href="https://www.youtube.com/watch?v=wITis4LL4bo&amp;t=2s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card project-card">
+                  <a href="https://www.youtube.com/watch?v=i8zaIebVzGY&amp;t=261s" class="project-image" target="_blank" rel="noopener">
+                    <!-- img-right keeps the robot on the right side of the photo visible -->
+                    <img src="images/projects/project3.jpg" alt="LEGO Mindstorms EV3 robot from the robotics project" class="img-right"
+                         onerror="this.onerror=null; this.src='images/projects/project-placeholder.svg';">
+                  </a>
+                  <div class="card-body">
+                    <span class="badge">Team project</span>
+                    <h3>Project 3: Robotics</h3>
+                    <p>Our team wrote code that makes a LEGO Mindstorms EV3 robot follow a predefined pattern once the code is installed on the robot. We solved both the basic task and the more complex bonus pattern.</p>
+                    <div class="card-actions">
+                      <a href="https://www.youtube.com/watch?v=i8zaIebVzGY&amp;t=261s" class="btn btn-primary btn-small" target="_blank" rel="noopener">Watch on YouTube</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <p class="rm-stage-link"><a href="projects.html" class="btn btn-outline btn-small">Open the full Projects page</a></p>
+            </section>
+
+            <section class="rm-stage" data-stage="4" data-title="Toolbox" data-locked="true" aria-labelledby="stage-4-title">
+              <h2 id="stage-4-title" class="rm-stage-title">Stage 4: Toolbox</h2>
+              <p>Coming soon.</p>
+            </section>
+
+            <section class="rm-stage" data-stage="5" data-title="Arena" data-locked="true" aria-labelledby="stage-5-title">
+              <h2 id="stage-5-title" class="rm-stage-title">Stage 5: Arena</h2>
+              <p>Coming soon.</p>
+            </section>
+
+            <section class="rm-stage" data-stage="6" data-title="Finish" data-locked="true" aria-labelledby="stage-6-title">
+              <h2 id="stage-6-title" class="rm-stage-title">Stage 6: Finish</h2>
+              <p>Coming soon.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with GitHub link: keep identical on every page -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; <span id="year"></span> Ismayil Mammadov</p>
+      <a href="https://github.com/cpismayilmmdv/cpismayilmmdv.github.io" class="github-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+        <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" fill="currentColor">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

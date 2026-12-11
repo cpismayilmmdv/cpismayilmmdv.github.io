@@ -1304,3 +1304,515 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   15. RoadMap page (roadmap.html, js/roadmap.js)
+   Everything is scoped under body.roadmap-page, so other pages are not affected.
+   Light theme = the world "by day", dark theme = the same world "at night".
+   ========================================================================== */
+
+.roadmap-page {
+  --rm-trace-base: #eadbc6;                  /* unlit circuit trace */
+  --rm-lit-1: var(--color-primary);          /* lit trace: indigo → coral */
+  --rm-lit-2: var(--color-accent-2);
+  --rm-glow: none;                           /* extra glow on lit parts (dark only) */
+  --rm-sky: radial-gradient(circle at 92% 0%, rgba(253, 186, 116, 0.38), transparent 45%); /* soft sun */
+  --rm-bit-fill: #ffffff;
+  --rm-bit-line: #4338ca;
+  --rm-bit-screen: #4f46e5;
+  --rm-bit-eye: #ffffff;
+  --rm-bit-accent: #f0714f;
+  --rm-marker-radius: 50%;
+}
+
+:root[data-theme="dark"] .roadmap-page {
+  --rm-trace-base: #1c2a3d;
+  --rm-glow: drop-shadow(0 0 4px rgba(34, 211, 238, 0.55));
+  --rm-sky: radial-gradient(circle at 92% 0%, rgba(34, 211, 238, 0.1), transparent 45%); /* calm night light */
+  --rm-bit-fill: #0f1624;
+  --rm-bit-line: #22d3ee;
+  --rm-bit-screen: #04121a;
+  --rm-bit-eye: #22d3ee;
+  --rm-bit-accent: #4ade80;
+  --rm-marker-radius: 8px;
+}
+
+/* ---- Stages: plain stacked list (no JavaScript, or "Show everything as a list") ---- */
+.roadmap-page .rm-stages {
+  display: grid;
+  gap: 2rem;
+}
+
+.roadmap-page .rm-stage {
+  padding: 2rem;
+  background: var(--color-surface);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.roadmap-page .rm-stage[hidden] {
+  display: none;
+}
+
+.roadmap-page .rm-stage-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  margin-bottom: 1.25rem;
+}
+
+.roadmap-page .rm-stage-title:focus {
+  outline: none; /* focus is moved here by the script; the outline below shows only for keyboard users */
+}
+
+.roadmap-page .rm-stage-title:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.roadmap-page .rm-stage-link {
+  margin: 1.5rem 0 0;
+}
+
+/* Stage 1: photo next to the intro */
+.roadmap-page .rm-boot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2rem;
+}
+
+.roadmap-page .rm-boot .hero-image {
+  max-width: 180px;
+}
+
+/* ---- Game layer (added by js/roadmap.js) ---- */
+.roadmap-page .rm-game {
+  margin-bottom: 1.5rem;
+}
+
+.roadmap-page .rm-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+/* Which parts show: start screen → game → list */
+.roadmap-page .roadmap:not(.rm-started) .rm-play,
+.roadmap-page .rm-started .rm-start,
+.roadmap-page .rm-list .rm-start,
+.roadmap-page .rm-list .rm-play {
+  display: none;
+}
+
+/* Shared panel look: the "world" with a soft sun (day) or calm glow (night) */
+.roadmap-page .rm-start,
+.roadmap-page .rm-play {
+  padding: 1.5rem;
+  background: var(--rm-sky), var(--color-surface);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Start screen */
+.roadmap-page .rm-start {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.roadmap-page .rm-start-bit .rm-bit-svg {
+  width: 88px;
+  height: 110px;
+  margin: 0 auto 1rem;
+}
+
+.roadmap-page .rm-start-text {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-heading);
+}
+
+.roadmap-page .rm-hint {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* HUD: progress and Previous/Next */
+.roadmap-page .rm-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.roadmap-page .rm-progress {
+  flex: 1 1 260px;
+}
+
+.roadmap-page .rm-progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.roadmap-page .rm-progress-pct {
+  color: var(--color-text-muted);
+}
+
+.roadmap-page .rm-progress-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--rm-trace-base);
+}
+
+.roadmap-page .rm-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rm-lit-1), var(--rm-lit-2));
+}
+
+.roadmap-page .rm-hud-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Outline buttons here are <button>s: drop the browser's default grey fill */
+.roadmap-page button.btn-outline {
+  background: transparent;
+}
+
+.roadmap-page button.btn-outline:not(:disabled):hover {
+  background: var(--color-primary-light);
+}
+
+.roadmap-page .rm-hud-buttons .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Achievement pop-ups: a reserved row, so they never cover the nav or buttons */
+.roadmap-page .rm-toast-slot {
+  min-height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+
+.roadmap-page .rm-toast {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent-2-text);
+  background: var(--color-accent-2-soft);
+  border: 1px solid var(--color-accent-2);
+  border-radius: 999px;
+  transition: opacity 0.4s ease;
+}
+
+.roadmap-page .rm-toast.is-leaving {
+  opacity: 0;
+}
+
+/* Track: circuit traces, markers and Bit */
+.roadmap-page .rm-track {
+  position: relative;
+  height: 150px;
+}
+
+.roadmap-page .rm-trace {
+  position: absolute;
+  inset: 0 0 30px;
+  width: 100%;
+  height: calc(100% - 30px);
+  overflow: visible;
+}
+
+.roadmap-page .rm-trace path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.roadmap-page .rm-trace-base path {
+  stroke: var(--rm-trace-base);
+}
+
+.roadmap-page .rm-trace-lit {
+  filter: var(--rm-glow);
+}
+
+.roadmap-page .rm-stop-1 {
+  stop-color: var(--rm-lit-1);
+}
+
+.roadmap-page .rm-stop-2 {
+  stop-color: var(--rm-lit-2);
+}
+
+/* Stage markers (real buttons) */
+.roadmap-page .rm-marker {
+  position: absolute;
+  top: 84px; /* the trace's y position (84 of 120) */
+  transform: translate(-50%, -50%);
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.roadmap-page .rm-marker-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  background: var(--color-surface);
+  border: 2px solid var(--rm-trace-base);
+  border-radius: var(--rm-marker-radius);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.roadmap-page .rm-marker-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.roadmap-page .rm-marker:hover .rm-marker-dot {
+  border-color: var(--color-primary);
+}
+
+.roadmap-page .rm-marker.is-reached .rm-marker-dot {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+:root[data-theme="dark"] .roadmap-page .rm-marker.is-reached .rm-marker-dot {
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45); /* reached markers glow at night */
+}
+
+.roadmap-page .rm-marker.is-current .rm-marker-dot {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.roadmap-page .rm-marker.is-current .rm-marker-label {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.roadmap-page .rm-marker.is-locked {
+  cursor: not-allowed;
+}
+
+.roadmap-page .rm-marker.is-locked .rm-marker-dot {
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+
+.roadmap-page .rm-marker:focus-visible {
+  outline: none;
+}
+
+.roadmap-page .rm-marker:focus-visible .rm-marker-dot {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Bit, the robot */
+.roadmap-page .rm-bit {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.roadmap-page .rm-bit-svg {
+  display: block;
+  overflow: visible;
+}
+
+.roadmap-page .rm-bit.is-facing-left .rm-bit-svg {
+  transform: scaleX(-1);
+}
+
+.roadmap-page .rm-bit-body {
+  fill: var(--rm-bit-fill);
+  stroke: var(--rm-bit-line);
+  stroke-width: 2;
+}
+
+.roadmap-page .rm-bit-screen {
+  fill: var(--rm-bit-screen);
+}
+
+.roadmap-page .rm-bit-eye {
+  fill: var(--rm-bit-eye);
+}
+
+.roadmap-page .rm-bit-accent {
+  fill: var(--rm-bit-accent);
+}
+
+.roadmap-page .rm-bit-stroke {
+  stroke: var(--rm-bit-line);
+  stroke-width: 2;
+}
+
+.roadmap-page .rm-bit-limb {
+  fill: var(--rm-bit-line);
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+/* ---- Motion (only when the visitor allows it) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .roadmap-page .rm-bit {
+    transition: left 0.7s ease-in-out;
+  }
+
+  .roadmap-page .rm-trace-lit {
+    transition: clip-path 0.7s ease-in-out;
+  }
+
+  .roadmap-page .rm-progress-fill {
+    transition: width 0.5s ease;
+  }
+
+  /* Running: legs and arms swing, body bobs a little */
+  .roadmap-page .rm-bit.is-running .rm-bit-svg {
+    animation: rm-bob 0.28s ease-in-out infinite alternate;
+  }
+
+  .roadmap-page .rm-bit.is-running .rm-bit-leg-l,
+  .roadmap-page .rm-bit.is-running .rm-bit-arm-r {
+    animation: rm-swing 0.28s ease-in-out infinite alternate;
+  }
+
+  .roadmap-page .rm-bit.is-running .rm-bit-leg-r,
+  .roadmap-page .rm-bit.is-running .rm-bit-arm-l {
+    animation: rm-swing 0.28s ease-in-out infinite alternate-reverse;
+  }
+
+  .roadmap-page .rm-bit.is-running.is-facing-left .rm-bit-svg {
+    animation-name: rm-bob-left;
+  }
+
+  /* Stage card fade/slide when the stage changes */
+  .roadmap-page .rm-js .rm-stage {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .roadmap-page .rm-js .rm-stage.rm-enter {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: none;
+  }
+
+  /* Achievement pop-up fades in */
+  .roadmap-page .rm-toast {
+    animation: rm-toast-in 0.3s ease;
+  }
+}
+
+@keyframes rm-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes rm-bob-left {
+  from { transform: scaleX(-1) translateY(0); }
+  to { transform: scaleX(-1) translateY(-3px); }
+}
+
+@keyframes rm-swing {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+
+@keyframes rm-toast-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Screen-reader-only text (stage announcements) */
+.roadmap-page .rm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Phones: smaller track that always fits, larger tap targets ---- */
+@media (max-width: 600px) {
+  .roadmap-page .rm-stage,
+  .roadmap-page .rm-play {
+    padding: 1.25rem;
+  }
+
+  .roadmap-page .rm-boot {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .roadmap-page .rm-boot .hero-image {
+    justify-self: center;
+    max-width: 150px;
+  }
+
+  .roadmap-page .rm-hud-buttons {
+    width: 100%;
+  }
+
+  .roadmap-page .rm-hud-buttons .btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .roadmap-page .rm-toolbar .btn {
+    min-height: 44px;
+  }
+
+  .roadmap-page .rm-marker-dot {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Only the current stage's label is shown, so labels never overlap */
+  .roadmap-page .rm-marker-label {
+    display: none;
+  }
+
+  .roadmap-page .rm-marker.is-current .rm-marker-label {
+    display: block;
+  }
+}
