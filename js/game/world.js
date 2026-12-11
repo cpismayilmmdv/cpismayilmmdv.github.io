@@ -16,7 +16,7 @@
       trace: 0x4f46e5, traceGlow: 0.22, edge: 0x6366f1,
       low: 0xf97316, beam: 0xf97316, wall: 0xe9e1d4,
       screen: 0x4f46e5, pad: 0xf97316, padActive: 0x4f46e5,
-      silhouette: 0x8a94a8, stars: false,
+      silhouette: 0x8a94a8, stars: false, mover: 0x818cf8,
     },
     dark: {
       skyTop: 0x01030c, skyHorizon: 0x0b2147, fog: 0x081733, fogNear: 60, fogFar: 260,
@@ -26,7 +26,7 @@
       trace: 0x22d3ee, traceGlow: 0.6, edge: 0x22d3ee,
       low: 0x4ade80, beam: 0x4ade80, wall: 0x1a2436,
       screen: 0x22d3ee, pad: 0x4ade80, padActive: 0x22d3ee,
-      silhouette: 0x050a16, stars: true,
+      silhouette: 0x050a16, stars: true, mover: 0x0e7490,
     },
   };
 
@@ -202,6 +202,8 @@
       kiosk: new THREE.MeshLambertMaterial({ flatShading: true }),
       pad: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9 }),
       ring: new THREE.MeshBasicMaterial(),
+      mover: new THREE.MeshLambertMaterial({ flatShading: true }),
+      rail: new THREE.LineDashedMaterial({ dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0.6 }),
       halo: new THREE.SpriteMaterial({ map: T.halo, transparent: true, depthWrite: false, opacity: 0.55 }),
     };
 
@@ -209,6 +211,8 @@
     this.buildLights();
     level.islands.forEach((island) => this.buildIsland(island));
     level.platforms.forEach((p) => this.buildPlatform(p));
+    this.movers = [];
+    (level.movers || []).forEach((m) => this.buildMover(m));
     level.checkpoints.forEach((cp) => this.buildCheckpoint(cp));
     level.terminals.forEach((t) => this.buildTerminal(t));
     this.setTheme(theme);
@@ -361,6 +365,56 @@
     this.addCollider(pos, size, type);
   };
 
+  // A moving platform: a mesh, a faint dashed rail along its path and a collider that moves with it
+  World.prototype.buildMover = function (m) {
+    const start = new THREE.Vector3(m.pos[0], m.pos[1], m.pos[2]);
+    const end = new THREE.Vector3(m.to[0], m.to[1], m.to[2]);
+    const mesh = new THREE.Mesh(boxGeometry(m.size[0], m.size[1], m.size[2]), this.mats.mover);
+    mesh.position.copy(start);
+    this.addEdges(mesh);
+    this.scene.add(mesh);
+
+    const railY = start.y - m.size[1] / 2 - 0.05;
+    const railGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(start.x, railY, start.z), new THREE.Vector3(end.x, railY, end.z),
+    ]);
+    const rail = new THREE.Line(railGeo, this.mats.rail);
+    rail.computeLineDistances();
+    this.scene.add(rail);
+
+    const box = this.addCollider(m.pos, m.size, "mover");
+    const mover = {
+      id: m.id, start, end, size: m.size, mesh, box,
+      length: start.distanceTo(end), speed: m.speed,
+      t: 0, pos: start.clone(), delta: new THREE.Vector3(), vel: new THREE.Vector3(),
+    };
+    box.mover = mover;
+    this.movers.push(mover);
+  };
+
+  // Where a mover is at time t: back and forth, easing at both ends
+  World.prototype.moverPosition = function (m, t, out) {
+    const phase = (t * Math.PI * m.speed) / Math.max(0.01, m.length); // average speed = m.speed
+    const s = 0.5 - 0.5 * Math.cos(phase);
+    return out.lerpVectors(m.start, m.end, s);
+  };
+
+  // Move the platforms; delta and vel are used to carry Bit (always runs, also with reduced motion)
+  World.prototype.updateMovers = function (dt) {
+    const next = new THREE.Vector3();
+    this.movers.forEach((m) => {
+      m.t += dt;
+      this.moverPosition(m, m.t, next);
+      m.delta.subVectors(next, m.pos);
+      m.vel.copy(m.delta).divideScalar(Math.max(dt, 1e-4));
+      m.pos.copy(next);
+      m.mesh.position.copy(next);
+      const hx = m.size[0] / 2, hy = m.size[1] / 2, hz = m.size[2] / 2;
+      m.box.min.set(next.x - hx, next.y - hy, next.z - hz);
+      m.box.max.set(next.x + hx, next.y + hy, next.z + hz);
+    });
+  };
+
   World.prototype.buildCheckpoint = function (cp) {
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1, 0.1, 20), this.mats.pad.clone());
     pad.position.set(cp.pos[0], cp.pos[1] + 0.05, cp.pos[2]);
@@ -459,6 +513,9 @@
     M.kiosk.color.setHex(P.trim);
     M.halo.color.setHex(P.screen);
     M.ring.color.setHex(P.stars ? P.screen : P.pad);
+    M.mover.color.setHex(P.mover);
+    M.mover.emissive.setHex(P.stars ? P.edge : 0x000000).multiplyScalar(P.stars ? 0.25 : 0);
+    M.rail.color.setHex(P.edge);
     M.halo.opacity = P.stars ? 0.6 : 0.3;
     this.terminalMeshes.forEach((t) => t.screenMat.color.setHex(P.screen));
     this.refreshCheckpoints(this.activeCheckpoint);

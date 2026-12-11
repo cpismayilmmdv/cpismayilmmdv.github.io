@@ -17,10 +17,10 @@ window.RoadmapGame.levelData = {
   islands: [
     { id: "boot", name: "Boot", stage: 1, pos: [0, -1, 0], size: [16, 2, 16], open: true },
     { id: "memory", name: "Memory", stage: 2, pos: [0, 7, -127], size: [16, 2, 16], open: true },
-    { id: "workshop", name: "Workshop", stage: 3, pos: [-34, 14, -178], size: [18, 2, 18], open: false },
-    { id: "toolbox", name: "Toolbox", stage: 4, pos: [30, 20, -220], size: [18, 2, 18], open: false },
-    { id: "arena", name: "Arena", stage: 5, pos: [-24, 27, -262], size: [20, 2, 20], open: false },
-    { id: "finish", name: "Finish", stage: 6, pos: [12, 34, -305], size: [18, 2, 18], open: false },
+    { id: "workshop", name: "Workshop", stage: 3, pos: [0, 8, -203.1], size: [18, 2, 18], open: true },
+    { id: "toolbox", name: "Toolbox", stage: 4, pos: [0, 26.5, -294.4], size: [18, 2, 18], open: true },
+    { id: "arena", name: "Arena", stage: 5, pos: [-32, 38, -350], size: [20, 2, 20], open: false },
+    { id: "finish", name: "Finish", stage: 6, pos: [18, 47, -398], size: [18, 2, 18], open: false },
   ],
 
   // Platform types: normal, narrow (beam), wall, low (knee-high obstacle to vault),
@@ -57,6 +57,43 @@ window.RoadmapGame.levelData = {
     { type: "low", pos: [1.8, 9.875, -104], size: [5, 0.55, 0.6] },
     { type: "lowbeam", pos: [1.8, 11.8, -108.5], size: [5, 3, 1.2] },
     { type: "ledge", pos: [1.8, 9.4, -114.5], size: [5, 6, 4] },
+
+    // ---- Memory to Workshop: the moves mixed ----
+    // a) A narrow beam from the edge of Memory, then a runway
+    { type: "narrow", pos: [0, 7.7, -141.5], size: [0.6, 0.6, 13] },
+    { type: "normal", pos: [0, 7, -153], size: [4, 2, 10] },
+    // b) A sprint-jump gap a little wider than before (7.6 m)
+    { type: "normal", pos: [0, 7, -175.6], size: [5, 2, 20] },
+    // c) A vault followed directly by a slide
+    { type: "low", pos: [0, 8.275, -172.5], size: [5, 0.55, 0.6] },
+    { type: "lowbeam", pos: [0, 10.2, -180], size: [5, 3, 1.2] },
+    // d) A ledge to grab and climb, then a short drop to Workshop
+    { type: "ledge", pos: [0, 7.9, -188.6], size: [5, 6, 6] },
+
+    // ---- Workshop to Toolbox: harder ----
+    // e) A long wall-jump climb between two sets of walls
+    { type: "normal", pos: [0, 8, -220.1], size: [9, 2, 12] },
+    { type: "wall", pos: [-2.8, 12, -222], size: [3, 6, 6] },
+    { type: "wall", pos: [2.8, 12, -222], size: [3, 6, 6] },
+    { type: "ledge", pos: [0, 12, -229], size: [9, 6, 8] },
+    { type: "wall", pos: [-2.8, 19, -230.5], size: [3, 8, 5] },
+    { type: "wall", pos: [2.8, 19, -230.5], size: [3, 8, 5] },
+    { type: "normal", pos: [0, 22, -235.5], size: [8.6, 2, 5] },
+    // f) After the moving platform (see "movers"): sprint-jump to a small pillar
+    //    (precise landing), a wall jump in a short shaft, a ledge grab, then Toolbox
+    { type: "normal", pos: [0, 22, -258.5], size: [4, 2, 8] },
+    { type: "narrow", pos: [0, 21.5, -270.1], size: [1.6, 3, 2.6] },
+    { type: "normal", pos: [0, 22, -276.4], size: [9, 2, 6] },
+    { type: "wall", pos: [-2.8, 25.25, -277.6], size: [3, 4.5, 3.6] },
+    { type: "wall", pos: [2.8, 25.25, -277.6], size: [3, 4.5, 3.6] },
+    { type: "ledge", pos: [0, 24.25, -281.4], size: [9, 6.5, 4] },
+  ],
+
+  // Moving platforms: slide back and forth between "pos" and "to" (centers),
+  // easing at both ends; "speed" is the average speed in m/s. Bit is carried
+  // while standing on one and keeps its speed when jumping off.
+  movers: [
+    { id: "mp1", pos: [0, 22.7, -241], to: [0, 22.7, -251], size: [3, 0.6, 3], speed: 3 },
   ],
 
   // Glowing pads; touching one saves it as the respawn point
@@ -67,6 +104,16 @@ window.RoadmapGame.levelData = {
     { id: "cp4", pos: [0, 4.3, -65], yaw: 0 },
     { id: "cp5", pos: [1.8, 10.3, -87.5], yaw: 0 },
     { id: "cp6", pos: [1.8, 8, -122], yaw: 0 },
+    { id: "cp7", pos: [0, 8, -149.5], yaw: 0 },
+    { id: "cp8", pos: [0, 8, -168], yaw: 0 },
+    { id: "cp9", pos: [0, 8, -183.5], yaw: 0 },
+    { id: "cp10", pos: [0, 9, -197], yaw: 0 },
+    { id: "cp11", pos: [0, 9, -216], yaw: 0 },
+    { id: "cp12", pos: [0, 15, -226.5], yaw: 0 },
+    { id: "cp13", pos: [0, 23, -235.5], yaw: 0 },
+    { id: "cp14", pos: [0, 23, -256], yaw: 0 },
+    { id: "cp15", pos: [0, 23, -274.4], yaw: 0 },
+    { id: "cp16", pos: [0, 27.5, -288.8], yaw: 0 },
   ],
 
   // Terminals show a copy of that stage's section from roadmap.html.
@@ -74,6 +121,8 @@ window.RoadmapGame.levelData = {
   terminals: [
     { island: "boot", stage: 1, pos: [3.5, 0, 1], yaw: -0.7, stand: [2.4, 0, 2.3], checkpoint: null },
     { island: "memory", stage: 2, pos: [0, 8, -131], yaw: 0, stand: [0, 8, -129.2], checkpoint: "cp6" },
+    { island: "workshop", stage: 3, pos: [0, 9, -207], yaw: 0, stand: [0, 9, -205.2], checkpoint: "cp10" },
+    { island: "toolbox", stage: 4, pos: [0, 27.5, -298.8], yaw: 0, stand: [0, 27.5, -297], checkpoint: "cp16" },
   ],
 
   // Auto-run ("Hold to skip"): one safe route to each island, as waypoints.
@@ -116,6 +165,61 @@ window.RoadmapGame.levelData = {
         { via: "climb", pos: [1.8, 12.4, -113.1] },
         { via: "run", pos: [1.8, 12.4, -116.2] },
         { via: "jump", pos: [1.8, 8, -121.5] },     //    down to Memory
+      ],
+    },
+    {
+      to: "workshop",
+      points: [
+        { via: "run", pos: [1.5, 8, -129.5] },      // around the Memory terminal
+        { via: "run", pos: [1.5, 8, -133] },
+        { via: "run", pos: [0, 8, -134.6] },
+        { via: "run", pos: [0, 8, -145.7] },        // a) narrow beam
+        { via: "run", pos: [0, 8, -149.5] },
+        { via: "run", pos: [0, 8, -157.7] },        // b) runway
+        { via: "jump", pos: [0, 8, -167] },         //    wide gap
+        { via: "run", pos: [0, 8, -171.6] },        // c) vault, then slide
+        { via: "vault", pos: [0, 8, -173.6] },
+        { via: "run", pos: [0, 8, -178.7] },
+        { via: "slide", pos: [0, 8, -181.7] },
+        { via: "run", pos: [0, 8, -185.3] },        // d) ledge
+        { via: "climb", pos: [0, 10.9, -186.4] },
+        { via: "run", pos: [0, 10.9, -191.3] },
+        { via: "jump", pos: [0, 9, -196] },         //    down to Workshop
+      ],
+    },
+    {
+      to: "toolbox",
+      points: [
+        { via: "run", pos: [1.5, 9, -205.5] },      // around the Workshop terminal
+        { via: "run", pos: [1.5, 9, -211.7] },
+        { via: "jump", pos: [0, 9, -216] },
+        { via: "run", pos: [0, 9, -222] },          // e) first set of walls
+        { via: "walljump", pos: [-1, 10.5, -222] },
+        { via: "walljump", pos: [1, 12.2, -222] },
+        { via: "walljump", pos: [-1, 13.9, -222] },
+        { via: "jump", pos: [2, 15, -222] },
+        { via: "run", pos: [2, 15, -224.6] },
+        { via: "run", pos: [0, 15, -227] },
+        { via: "run", pos: [0, 15, -230.5] },       //    second set of walls
+        { via: "walljump", pos: [-1, 16.5, -230.5] },
+        { via: "walljump", pos: [1, 18.2, -230.5] },
+        { via: "walljump", pos: [-1, 19.9, -230.5] },
+        { via: "walljump", pos: [1, 21.6, -230.5] },
+        { via: "jump", pos: [-2, 23, -230.5] },
+        { via: "run", pos: [-2, 23, -232.7] },
+        { via: "run", pos: [0, 23, -237.6] },
+        { via: "board", mover: "mp1", pos: [0, 23, -241] },  // wait for the platform, jump on
+        { via: "ride", mover: "mp1", pos: [0, 23, -251] },   // ride it to the far end
+        { via: "jump", pos: [0, 23, -256] },
+        { via: "run", pos: [0, 23, -262.2] },       // f) final chain
+        { via: "jump", pos: [0, 23, -270.1] },      //    small pillar
+        { via: "jump", pos: [0, 23, -274.6] },
+        { via: "run", pos: [0, 23, -277.6] },       //    short shaft
+        { via: "walljump", pos: [-1, 24.5, -277.6] },
+        { via: "walljump", pos: [1, 26.2, -277.6] },
+        { via: "jump", pos: [0, 27.5, -280.4] },
+        { via: "run", pos: [0, 27.5, -283.1] },
+        { via: "jump", pos: [0, 27.5, -287.3] },    //    to Toolbox
       ],
     },
   ],
@@ -162,6 +266,16 @@ window.RoadmapGame.levelData = {
       at: [1.8, 10.3, -79], radius: 3, doneOn: null,
       text: "Mix the moves to reach Memory",
       touchText: "Mix the moves to reach Memory",
+    },
+    {
+      at: [0, 23, -236], radius: 3, doneOn: "mover",
+      text: "Moving platforms carry you: wait for one, jump on and ride it",
+      touchText: "Moving platforms carry you: wait for one, jump on and ride it",
+    },
+    {
+      at: [0, 23, -257], radius: 2.5, doneOn: null,
+      text: "Sprint-jump and land on the small pillar",
+      touchText: "Turn on Sprint, jump and land on the small pillar",
     },
   ],
 };

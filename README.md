@@ -12,7 +12,7 @@ My personal portfolio website, built for the SITE 1101 class project. It introdu
 | Home | `index.html` | Short introduction, three focus areas (Computer Science & AI, Competitive Programming, Other hobbies) and competitive programming profiles (Codeforces, AtCoder, CSES, Eolymp, oj.uz, USACO) |
 | About | `about.html` | Background, Education, Qualifications (NOI, IELTS, olympiad preparation camps), ICPC (semifinal, summer camp and a gallery of six certificates that open in a lightbox), Skills and Activities |
 | Projects | `projects.html` | Team project cards: Logic Gates, Hour of Code, Robotics, each with an image, description and video link |
-| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game (first part: the Boot and Memory islands) |
+| RoadMap | `roadmap.html` | The portfolio as a small game: Bit the robot runs along a track through six stages, all open: Boot (introduction), Memory (background), Workshop (projects), Toolbox (skills), Arena (NOI medals, ICPC and competitive programming profiles) and Finish (links and a replay button). The start screen also offers a 3D parkour game (first part: the Boot, Memory, Workshop and Toolbox islands) |
 
 Every page has the same navigation bar (Home, About, Projects, RoadMap, and a light/dark theme switch) and the same footer, which has a GitHub icon linking to this repository.
 
@@ -34,7 +34,7 @@ Every page has the same navigation bar (Home, About, Projects, RoadMap, and a li
 │   ├── lightbox.js       # Certificate lightbox, loaded only on about.html
 │   ├── roadmap.js        # RoadMap stage view (Classic view) and game loader, only on roadmap.html
 │   ├── game/             # RoadMap 3D game, loaded only when "Play the game" is pressed
-│   │   ├── level-data.js # The level as data: islands, platforms, checkpoints, terminals, hints
+│   │   ├── level-data.js # The level as data: islands, platforms, moving platforms, checkpoints, terminals, hints
 │   │   ├── world.js      # Builds the 3D scene (islands, platforms, sky, lights, terminals)
 │   │   ├── player.js     # Bit: model, poses, movement and parkour physics (tuning values at the top)
 │   │   ├── camera.js     # Third-person follow camera
@@ -108,7 +108,7 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 
 ## RoadMap 3D game
 
-"Play the game" turns the portfolio into a 3D world: Bit runs and jumps across floating low-poly islands, and terminals on the islands show parts of the portfolio. This first part has two islands, **Boot** (with a small practice area) and **Memory**, joined by a parkour course with checkpoints. The other four islands are visible in the distance and will be added later.
+"Play the game" turns the portfolio into a 3D world: Bit runs and jumps across floating low-poly islands, and terminals on the islands show parts of the portfolio. This first part has four islands, **Boot** (with a small practice area), **Memory**, **Workshop** and **Toolbox**, joined by parkour courses with checkpoints. The course from Memory to Workshop mixes the moves taught before: a narrow beam, a wider sprint-jump gap, a vault followed directly by a slide, and a ledge to climb. The course from Workshop to Toolbox is harder: a long wall-jump climb between two sets of walls, a moving platform, then a sprint-jump to a small pillar, a short wall-jump shaft and a ledge grab. The last two islands, Arena and Finish, are visible in the distance and will be added later.
 
 - **Loading:** Three.js and the game files load only when "Play the game" is pressed, one after another, and only once per visit. The game needs WebGL; without it, or if the files cannot be loaded, a short message offers the Classic view instead.
 - **Full screen:** the game opens in full screen (or fills the window where the Fullscreen API is not available, as on some phones). On a computer, click the game to control the camera with the mouse.
@@ -141,16 +141,17 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 - **Vault:** running into a knee-high block hops over it automatically.
 - **Slide:** press C while sprinting to slide under low beams.
 - **Landing roll:** after a high fall, Bit rolls and keeps most of its speed.
+- **Moving platforms:** they slide back and forth on a fixed path. Standing on one carries Bit along, and jumping off keeps the platform's speed. Wait for it to come close, then jump on.
 
 Jumps also work for a moment after running off an edge, and a jump pressed just before landing still counts. Falling off the course returns Bit to the last checkpoint and adds 1 to the falls counter.
 
 ### Hold to skip
 
-Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. The hold time is the constant `HOLD_SECONDS` at the top of `js/game/autorun.js`. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges and wall-jumps up the shaft, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
+Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. The hold time is the constant `HOLD_SECONDS` at the top of `js/game/autorun.js`. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges, wall-jumps up the shafts and waits for a moving platform before riding it, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
 
 ### Adding an island
 
-The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb or walljump). The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
+The level is data only, in `js/game/level-data.js`. To add an island, set `open: true` on it and add its platforms, checkpoints, a terminal (with the number of the stage whose section it shows), hints and an entry in `autoRoutes` (the waypoints of a safe route to it, each with how Bit gets there: run, jump, vault, slide, climb, walljump, or board and ride for a moving platform). Moving platforms are listed in `movers`, each with a start, an end, a size and a speed. The engine files do not need to change. The main movement values (speeds, jump height, wall and ledge tolerances) are named constants at the top of `js/game/player.js`.
 
 ### Three.js license
 

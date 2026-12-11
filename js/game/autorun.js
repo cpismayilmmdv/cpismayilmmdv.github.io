@@ -1,7 +1,7 @@
 // RoadMap 3D game: auto-run ("Hold to skip").
 // Moves Bit along the waypoint routes from level-data.js to the terminal of the
 // next island not reached yet: running, jump arcs over gaps, vaults, slides,
-// ledge climbs and wall-to-wall jumps. It sets Bit's position and pose directly
+// ledge climbs, wall-to-wall jumps and rides on moving platforms. It sets Bit's position and pose directly
 // (no physics, so no move events, no falls) and can hand control back at any moment.
 
 (function () {
@@ -26,9 +26,13 @@
     return { t, d: p.distanceTo(a.clone().addScaledVector(ab, t)) };
   }
 
-  function AutoRun(level, colliders, reduceMotion) {
+  const BOARD_TIME = 0.5;       // s: the hop onto a moving platform
+  const NEAR_END = 0.3;        // m: a moving platform this close to a route point counts as there
+
+  function AutoRun(level, colliders, reduceMotion, movers) {
     this.level = level;
     this.colliders = colliders;
+    this.movers = movers || [];
     this.reduceMotion = reduceMotion;
     this.speed = RG.Player.TUNING.SPRINT_SPEED * SPEED_FACTOR;
     this.legs = null;
@@ -49,7 +53,7 @@
     const points = [];
     for (let i = 0; i <= last; i++) {
       const r = open[i];
-      r.points.forEach((p) => points.push({ via: p.via, pos: v(p.pos) }));
+      r.points.forEach((p) => points.push({ via: p.via, pos: v(p.pos), mover: p.mover }));
       const terminal = this.level.terminals.find((t) => t.island === r.to);
       if (terminal) points.push({ via: "run", pos: v(terminal.stand), terminal });
     }
@@ -65,6 +69,7 @@
   AutoRun.prototype.hits = function (x, y, z, h, margin) {
     const r = RG.Player.TUNING.HALF_WIDTH + (margin || -0.02);
     for (const c of this.colliders) {
+      if (c.mover) continue; // moving platforms are handled by the board and ride legs
       if (x + r > c.min.x && x - r < c.max.x && y + h > c.min.y + 0.02 && y < c.max.y - 0.02 &&
           z + r > c.min.z && z - r < c.max.z) return true;
     }
@@ -75,6 +80,7 @@
   AutoRun.prototype.groundAt = function (x, y, z) {
     const r = RG.Player.TUNING.HALF_WIDTH - 0.05;
     for (const c of this.colliders) {
+      if (c.mover) continue;
       if (Math.abs(c.max.y - y) < 0.12 && x + r > c.min.x && x - r < c.max.x && z + r > c.min.z && z - r < c.max.z) return c;
     }
     return null;
@@ -109,11 +115,26 @@
     return true;
   };
 
-  AutoRun.prototype.makeLeg = function (via, from, to) {
+  // Top centre of a moving platform, where Bit stands on it
+  AutoRun.prototype.moverTop = function (m, out) {
+    return (out || new THREE.Vector3()).set(m.pos.x, m.pos.y + m.size[1] / 2, m.pos.z);
+  };
+
+  AutoRun.prototype.makeLeg = function (via, from, to, point) {
     const hd = Math.hypot(to.x - from.x, to.z - from.z);
     const leg = { via, from: from.clone(), to: to.clone(), t: 0 };
     const low = this.reduceMotion;
+    if (point && point.mover) leg.mover = this.movers.find((m) => m.id === point.mover) || null;
     switch (via) {
+      case "board":
+        // Wait at the edge until the platform is at its start, then hop on
+        leg.waiting = true;
+        leg.duration = BOARD_TIME;
+        leg.height = low ? 0.4 : 0.9;
+        break;
+      case "ride":
+        leg.duration = Infinity; // ends when the platform reaches the far end
+        break;
       case "jump":
         leg.duration = Math.max(0.45, hd / this.speed);
         leg.height = this.arcHeight(from, to, low ? 0.5 : ARC_HEIGHT);
@@ -150,11 +171,26 @@
   };
 
   // Plan the legs from Bit's position: join the route at the closest point
-  AutoRun.prototype.plan = function (playerPos, visited) {
+  AutoRun.prototype.plan = function (player, visited) {
     const chain = this.chain(visited);
     if (!chain || chain.points.length < 2) return null;
     const pts = chain.points;
-    const pos = playerPos.clone();
+    const pos = player.pos.clone();
+    const legs = [];
+    const rest = (from) => {
+      for (let i = from; i < pts.length; i++) legs.push(this.makeLeg(pts[i].via, pts[i - 1].pos, pts[i].pos, pts[i]));
+      return legs.length ? { legs, island: chain.island, terminal: chain.terminal } : null;
+    };
+
+    // Standing on a moving platform: ride it from here
+    const on = player.grounded && player.groundBox && player.groundBox.mover;
+    if (on) {
+      const r = pts.findIndex((p) => p.via === "ride" && p.mover === on.id);
+      if (r !== -1) {
+        legs.push(this.makeLeg("ride", pos, pts[r].pos, pts[r]));
+        return rest(r + 1);
+      }
+    }
 
     // Closest route segment
     let best = { i: 0, d: Infinity, t: 0 };
@@ -162,8 +198,6 @@
       const s = toSegment(pos, pts[i].pos, pts[i + 1].pos);
       if (s.d < best.d) best = { i, d: s.d, t: s.t };
     }
-    // Also compare with the very first point (Bit may be before the route starts)
-    const legs = [];
     let next;
     const seg = pts[best.i + 1];
     if (best.d < ON_ROUTE && (seg.via === "run" || seg.via === "slide")) {
@@ -172,21 +206,22 @@
       next = best.i + 2;
     } else {
       // Join at the nearest section point: run there if possible, otherwise hop there
-      const join = best.t < 0.5 ? best.i : best.i + 1;
+      let join = best.t < 0.5 ? best.i : best.i + 1;
+      // Never join on a moving platform: go to the point before it and wait there
+      while (join > 0 && (pts[join].via === "board" || pts[join].via === "ride")) join -= 1;
       const target = pts[join].pos;
       if (pos.distanceTo(target) > 0.05) {
         legs.push(this.makeLeg(this.canRun(pos, target) ? "run" : "jump", pos, target));
       }
       next = join + 1;
     }
-    for (let i = next; i < pts.length; i++) legs.push(this.makeLeg(pts[i].via, pts[i - 1].pos, pts[i].pos));
-    return legs.length ? { legs, island: chain.island, terminal: chain.terminal } : null;
+    return rest(next);
   };
 
   // ---- Running ----
 
   AutoRun.prototype.start = function (player, visited) {
-    const plan = this.plan(player.pos, visited);
+    const plan = this.plan(player, visited);
     if (!plan) return null;
     this.legs = plan.legs;
     this.index = 0;
@@ -225,8 +260,19 @@
       }
       return { pos: out, pose };
     }
+    if (leg.via === "board") {
+      if (leg.waiting) return { pos: out.copy(a), pose: "idle" };
+      this.moverTop(leg.mover, leg.to); // land where the platform is now
+    } else if (leg.via === "ride") {
+      // Stand on the platform; any offset from its centre fades out
+      this.moverTop(leg.mover, out);
+      const k = Math.max(0, 1 - leg.t / 0.5);
+      out.x += leg.offset.x * k;
+      out.z += leg.offset.z * k;
+      return { pos: out, pose: "idle" };
+    }
     out.lerpVectors(a, b, s);
-    if (leg.via === "jump" || leg.via === "vault" || leg.via === "walljump") {
+    if (leg.via === "jump" || leg.via === "board" || leg.via === "vault" || leg.via === "walljump") {
       out.y += 4 * leg.height * s * (1 - s);
       const rising = (b.y - a.y) + 4 * leg.height * (1 - 2 * s) > 0;
       pose = rising ? "jump" : "fall";
@@ -236,22 +282,44 @@
     return { pos: out, pose };
   };
 
+  // Is a leg on a moving platform done?
+  AutoRun.prototype.moverLegDone = function (leg) {
+    const m = leg.mover;
+    if (!m) return true;
+    if (leg.via === "ride") return leg.t > 0.2 && m.pos.distanceTo(m.end) < NEAR_END;
+    return false;
+  };
+
   // Advance; returns true when Bit has arrived
   AutoRun.prototype.update = function (dt, player) {
     const T = RG.Player.TUNING;
     let leg = this.legs[this.index];
     leg.t += dt;
-    while (leg.t >= leg.duration) {
-      const extra = leg.t - leg.duration;
+    if (leg.via === "board" && leg.waiting) {
+      // Hop on when the platform is at its start (it moves slowly there)
+      const m = leg.mover;
+      if (!m || m.pos.distanceTo(m.start) < NEAR_END) leg.waiting = false;
+      leg.t = 0;
+    }
+    while (leg.t >= leg.duration || (leg.via === "ride" && this.moverLegDone(leg))) {
+      const extra = leg.via === "ride" ? 0 : leg.t - leg.duration;
+      const prev = leg;
       this.index += 1;
       if (this.index >= this.legs.length) {
         this.finish(player);
         return true;
       }
       leg = this.legs[this.index];
+      if (prev.via === "board" || prev.via === "ride") {
+        // Start the next leg from where Bit really is (the platform moves)
+        const fresh = this.makeLeg(leg.via, player.pos, leg.to, { mover: leg.mover && leg.mover.id });
+        this.legs[this.index] = leg = fresh;
+        if (leg.via === "ride") leg.offset = player.pos.clone().sub(this.moverTop(leg.mover));
+      }
       leg.t = extra;
     }
-    const s = leg.t / leg.duration;
+    if (leg.via === "ride" && !leg.offset) leg.offset = player.pos.clone().sub(this.moverTop(leg.mover));
+    const s = leg.via === "ride" ? 0 : leg.t / leg.duration;
     const { pos, pose } = this.sample(leg, s);
 
     // Velocity (for the run animation and for handing control back)
@@ -261,14 +329,16 @@
     player.height = pose === "slide" ? T.SLIDE_HEIGHT : T.HEIGHT;
 
     // Ground under Bit (so islands and checkpoints are noticed as usual)
-    const onGround = leg.via === "run" || leg.via === "slide";
-    const ground = onGround ? this.groundAt(pos.x, pos.y, pos.z) : null;
+    const riding = leg.via === "ride";
+    const onGround = leg.via === "run" || leg.via === "slide" || riding || (leg.via === "board" && leg.waiting);
+    const ground = riding ? leg.mover.box : onGround ? this.groundAt(pos.x, pos.y, pos.z) : null;
     player.grounded = !!ground;
     player.groundBox = ground;
     player.state = onGround ? (pose === "slide" ? "slide" : "ground") : "air";
 
     // Face the direction of travel
-    const dx = leg.to.x - leg.from.x, dz = leg.to.z - leg.from.z;
+    const dx = riding ? leg.mover.end.x - leg.mover.start.x : leg.to.x - leg.from.x;
+    const dz = riding ? leg.mover.end.z - leg.mover.start.z : leg.to.z - leg.from.z;
     player.forcedPose = pose;
     if (Math.hypot(dx, dz) > 0.05) player.forcedYaw = Math.atan2(dx, dz);
     player.animate(dt);
@@ -326,6 +396,11 @@
       player.height = T.SLIDE_HEIGHT;
       player.slideDir.copy(dir);
       player.slideSpeed = T.SPRINT_SPEED;
+    } else if (leg.via === "ride" || (leg.via === "board" && leg.waiting)) {
+      // On a moving platform (it keeps carrying Bit) or waiting at the edge: stand still
+      player.state = "ground";
+      player.grounded = true;
+      player.vel.set(0, 0, 0);
     } else if (leg.via === "run" && player.grounded) {
       // On the ground, hand back at running speed, so Bit does not shoot off an edge
       player.state = "ground";
@@ -352,6 +427,7 @@
           const k = need > this.speed ? this.speed / need : 1;
           player.vel.x = vx * k;
           player.vel.z = vz * k;
+          player.stopOnLand = true; // land on the spot instead of sliding on (small platforms)
         }
       }
       player.takeoffSpeed = Math.max(T.RUN_SPEED, Math.hypot(player.vel.x, player.vel.z));

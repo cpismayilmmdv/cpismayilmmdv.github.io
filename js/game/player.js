@@ -158,6 +158,7 @@
     this.vaulting = false;
     this.forcedPose = null;   // set by the auto-run, which moves Bit without physics
     this.forcedYaw = null;
+    this.stopOnLand = false; // set when the auto-run hands over mid-jump
     this.slideDir = v3();
     this.slideSpeed = 0;
     this.facing = yaw + Math.PI; // the model faces +z; yaw 0 looks toward -z
@@ -244,6 +245,7 @@
     let best = null;
     for (let i = 0; i < colliders.length; i++) {
       const c = colliders[i];
+      if (c.mover) continue; // moving platforms cannot be grabbed (they would slide away)
       const top = c.max.y;
       if (top < feet + 0.75 || top > feet + T.HEIGHT + T.LEDGE_REACH) continue;
       const faces = [
@@ -288,6 +290,21 @@
     else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     this.grabCooldown = Math.max(0, this.grabCooldown - dt);
     this.airLock = Math.max(0, this.airLock - dt);
+
+    // ---- Moving platforms: carry Bit while standing on one; push Bit if one moves into it ----
+    const mover = this.grounded && this.groundBox && this.groundBox.mover ? this.groundBox.mover : null;
+    if (mover) {
+      this.pos.x += mover.delta.x;
+      this.pos.z += mover.delta.z;
+    }
+    this.boxAt(this.pos.x, this.pos.y, this.pos.z);
+    for (let i = 0; i < colliders.length; i++) {
+      const c = colliders[i];
+      if (c.mover && c.mover !== mover && overlaps(this.box, c)) {
+        this.pos.x += c.mover.delta.x;
+        this.pos.z += c.mover.delta.z;
+      }
+    }
 
     // ---- Hanging on a ledge ----
     if (this.state === "hang") {
@@ -434,6 +451,11 @@
       const canStand = !this.blocked(this.pos.x, this.pos.y + 0.02, this.pos.z, T.HEIGHT, colliders);
       if (canStand) {
         if (this.state === "slide") this.endSlide();
+        if (mover) {
+          // Jumping off a moving platform keeps its speed
+          this.vel.x += mover.vel.x;
+          this.vel.z += mover.vel.z;
+        }
         const hs = Math.hypot(this.vel.x, this.vel.z);
         this.vel.y = T.JUMP_VELOCITY;
         this.takeoffSpeed = Math.max(hs, T.RUN_SPEED);
@@ -478,6 +500,7 @@
           this.wall = null;
           this.facing = Math.atan2(wall.normal.x, wall.normal.z);
           events.push("wallJump");
+          this.stopOnLand = false;
         } else if (this.vel.y < -T.WALL_SLIDE_SPEED) {
           // Sliding down a wall is slowed
           this.vel.y = approach(this.vel.y, -T.WALL_SLIDE_SPEED, 18, dt);
@@ -537,11 +560,19 @@
     this.grounded = landed;
     this.groundBox = groundHit;
 
+    if (landed && groundHit.mover && !mover) events.push("mover"); // landed on a moving platform
+
     if (landed && wasAirborne) {
       this.lastWallNormal = null;
+      const stop = this.stopOnLand;
+      this.stopOnLand = false;
+      if (stop) {
+        this.vel.x = 0;
+        this.vel.z = 0;
+      }
       this.jumpUsed = false;
       this.vaulting = false;
-      if (impactVy < -T.ROLL_IMPACT) {
+      if (!stop && impactVy < -T.ROLL_IMPACT) {
         // Landing roll: keep most of the speed, no stun
         this.state = "roll";
         this.rollTime = T.ROLL_TIME;
@@ -557,7 +588,11 @@
         events.push("land");
       }
     } else if (!landed && (this.state === "ground" || this.state === "roll")) {
-      // Walked off an edge: keep the current speed as takeoff speed
+      // Walked off an edge: keep the current speed (and a moving platform's speed) as takeoff speed
+      if (mover) {
+        this.vel.x += mover.vel.x;
+        this.vel.z += mover.vel.z;
+      }
       this.state = "air";
       this.takeoffSpeed = Math.max(T.RUN_SPEED, Math.hypot(this.vel.x, this.vel.z));
       this.jumpCutReady = false;
@@ -566,6 +601,10 @@
     } else if (!landed && this.state === "slide") {
       // Slid off an edge
       if (!this.blocked(this.pos.x, this.pos.y + 0.02, this.pos.z, T.HEIGHT, colliders)) {
+        if (mover) {
+          this.vel.x += mover.vel.x;
+          this.vel.z += mover.vel.z;
+        }
         this.endSlide();
         this.state = "air";
         this.takeoffSpeed = Math.max(T.RUN_SPEED, Math.hypot(this.vel.x, this.vel.z));

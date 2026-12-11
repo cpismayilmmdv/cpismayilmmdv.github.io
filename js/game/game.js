@@ -51,7 +51,7 @@
     this.player.setTheme(currentTheme());
     this.follow = new RG.FollowCamera(this.camera, this.reduceMotion);
     this.ui = new RG.UI(this.root, { isTouch: this.isTouch, reduceMotion: this.reduceMotion });
-    this.autoRun = new RG.AutoRun(this.level, this.world.colliders, this.reduceMotion);
+    this.autoRun = new RG.AutoRun(this.level, this.world.colliders, this.reduceMotion, this.world.movers);
     this.holdSources = new Set(); // what is holding "Hold to skip": pointer, N key, keyboard on the button
     this.holdTime = 0;
 
@@ -229,6 +229,9 @@
     const takeover = !!this.edges.takeover || !!t.takeover || t.jumpPressed;
     this.edges = {};
     t.jumpPressed = t.slidePressed = t.usePressed = t.takeover = false;
+
+    // Moving platforms move first, so Bit (or the auto-run) can ride them this frame
+    this.world.updateMovers(dt);
 
     // Hold to skip: after RG.AutoRun.HOLD_SECONDS of holding (real time), the auto-run starts
     if (this.holdSources.size && !this.autoRun.active()) {
