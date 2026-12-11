@@ -7,6 +7,7 @@
 (function () {
   const RG = window.RoadmapGame;
 
+  const HOLD_SECONDS = 1.5;    // how long "Hold to skip" (or N) must be held to start the auto-run
   const SPEED_FACTOR = 1.5;    // auto-run speed = sprint speed x 1.5
   const ARC_HEIGHT = 1.2;      // extra height of a jump arc (lower with reduced motion)
   const ON_ROUTE = 1.2;        // m: closer than this to a run/slide segment = already on the route
@@ -363,5 +364,6 @@
     this.legs = null;
   };
 
+  AutoRun.HOLD_SECONDS = HOLD_SECONDS;
   RG.AutoRun = AutoRun;
 })();

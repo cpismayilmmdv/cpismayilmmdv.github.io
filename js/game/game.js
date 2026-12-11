@@ -12,7 +12,6 @@
   const TOUCH_SENSITIVITY = 0.006;
   const TERMINAL_RANGE = 2.3;       // m from a terminal to show "Press E"
   const CHECKPOINT_RADIUS = 1.2;
-  const HOLD_TIME = 3;              // s to hold "Hold to skip" (or N)
   const MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
 
   const MOVE_TOASTS = { wallJump: "Wall jump!", slide: "Slide!", ledgeGrab: "Ledge grab!", vault: "Vault!" };
@@ -231,11 +230,11 @@
     this.edges = {};
     t.jumpPressed = t.slidePressed = t.usePressed = t.takeover = false;
 
-    // Hold to skip: after 3 s of holding, the auto-run starts
+    // Hold to skip: after RG.AutoRun.HOLD_SECONDS of holding (real time), the auto-run starts
     if (this.holdSources.size && !this.autoRun.active()) {
-      this.holdTime += dt;
-      this.ui.setHold(Math.min(1, this.holdTime / HOLD_TIME));
-      if (this.holdTime >= HOLD_TIME) {
+      this.holdTime = (performance.now() - this.holdStartedAt) / 1000;
+      this.ui.setHold(Math.min(1, this.holdTime / RG.AutoRun.HOLD_SECONDS));
+      if (this.holdTime >= RG.AutoRun.HOLD_SECONDS) {
         this.cancelHold();
         this.startAutoRun();
       }
@@ -372,11 +371,22 @@
   // ---- Hold to skip and auto-run ----
   Game.prototype.holdStart = function (source) {
     if (!this.running || this.autoRun.active()) return;
+    if (!this.holdSources.size) {
+      this.holdStartedAt = performance.now(); // measured in real time
+      // A timer starts the auto-run exactly on time, without waiting for the next frame
+      clearTimeout(this.holdTimer);
+      this.holdTimer = setTimeout(() => {
+        if (this.holdSources.size && this.running && !this.autoRun.active()) {
+          this.cancelHold();
+          this.startAutoRun();
+        }
+      }, RG.AutoRun.HOLD_SECONDS * 1000);
+    }
     this.holdSources.add(source);
-    this.ui.setHold(Math.min(1, this.holdTime / HOLD_TIME));
+    this.ui.setHold(Math.min(1, this.holdTime / RG.AutoRun.HOLD_SECONDS));
   };
 
-  // Releasing before 3 s cancels: nothing happens
+  // Releasing before RG.AutoRun.HOLD_SECONDS cancels: nothing happens
   Game.prototype.holdEnd = function (source) {
     this.holdSources.delete(source);
     if (!this.holdSources.size) this.cancelHold();
@@ -384,6 +394,7 @@
 
   Game.prototype.cancelHold = function () {
     if (!this.holdSources) return;
+    clearTimeout(this.holdTimer);
     this.holdSources.clear();
     this.holdTime = 0;
     this.ui.setHold(null);

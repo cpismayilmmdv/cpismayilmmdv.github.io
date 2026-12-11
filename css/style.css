@@ -2135,7 +2135,7 @@ html.rmg-open .cursor-canvas {
   color: var(--rmg-green);
 }
 
-/* Progress bar along the bottom edge, filled over 3 seconds */
+/* Progress bar along the bottom edge, filled over the hold time (HOLD_SECONDS in js/game/autorun.js) */
 .rmg-skip-bar {
   position: absolute;
   left: 0;

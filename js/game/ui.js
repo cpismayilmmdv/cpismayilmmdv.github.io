@@ -57,7 +57,8 @@
     // "Hold to skip": a progress bar fills while the button (or N) is held
     this.skipBtn = el("button", "rmg-skip");
     this.skipBtn.type = "button";
-    this.skipBtn.setAttribute("aria-label", "Hold to skip: press and hold for 3 seconds to let Bit run to the next island");
+    this.skipBtn.setAttribute("aria-label",
+      `Hold to skip: press and hold for ${RG.AutoRun.HOLD_SECONDS} seconds to let Bit run to the next island`);
     this.skipLabel = el("span", "rmg-skip-label", "Hold to skip");
     this.skipLabel.setAttribute("aria-hidden", "true");
     this.skipBar = el("span", "rmg-skip-bar");

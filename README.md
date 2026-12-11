@@ -129,7 +129,7 @@ The start screen has two buttons: **Play the game** opens the 3D game below, and
 | Slide | C while sprinting | Slide button |
 | Use a terminal | E | Use button |
 | Back to the last checkpoint | R | Pause menu |
-| Hold to skip (auto-run) | Hold N, or hold the "Hold to skip" button, for 3 seconds | Hold the "Hold to skip" button for 3 seconds |
+| Hold to skip (auto-run) | Hold N, or hold the "Hold to skip" button, for 1.5 seconds | Hold the "Hold to skip" button for 1.5 seconds |
 | Pause | Esc | Pause button |
 
 ### Parkour moves
@@ -146,7 +146,7 @@ Jumps also work for a moment after running off an edge, and a jump pressed just 
 
 ### Hold to skip
 
-Holding the "Hold to skip" button (or the N key) for 3 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges and wall-jumps up the shaft, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
+Holding the "Hold to skip" button (or the N key) for 1.5 seconds makes Bit run the course by itself to the terminal of the next island it has not reached yet. A bar on the button fills while it is held; letting go earlier does nothing. The hold time is the constant `HOLD_SECONDS` at the top of `js/game/autorun.js`. Bit runs about 1.5 times faster than a sprint, jumps the gaps, vaults, slides, climbs the ledges and wall-jumps up the shaft, starting from wherever it is (also right after a fall). Any movement key, the jump key, the joystick or the Stop button gives control back at once. When Bit arrives, a checkpoint is saved next to the terminal. The auto-run does not count falls and does not unlock the move achievements; the timer keeps running, and an "Auto-run used" mark appears next to it.
 
 ### Adding an island
 
