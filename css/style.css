@@ -1425,8 +1425,36 @@ body {
 
 .roadmap-page .rm-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.roadmap-page .rm-toolbar .btn {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.roadmap-page .rm-toolbar .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+/* "Play the game" in the toolbar and its message: only in the Classic view
+   (the start screen has its own button and message) */
+.roadmap-page .roadmap:not(.rm-started):not(.rm-list) .rm-toolbar-play,
+.roadmap-page .roadmap:not(.rm-started):not(.rm-list) .rm-toolbar-status,
+.roadmap-page .rm-toolbar-status:empty {
+  display: none;
+}
+
+.roadmap-page .rm-game-status.rm-toolbar-status {
+  max-width: none;
+  margin: -0.25rem 0 1rem;
+  text-align: right;
 }
 
 /* Which parts show: start screen → game → list */

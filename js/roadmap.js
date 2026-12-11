@@ -5,8 +5,9 @@
 // "Bit", a HUD with progress and Previous/Next, keyboard/click/swipe controls,
 // achievement pop-ups and a "Show everything as a list" switch.
 // A button with class "rm-replay" inside a stage returns the game to Stage 1.
-// The start screen also offers "Play the game": the 3D game (js/game/) and
-// Three.js (js/vendor/three.min.js) are loaded only when that button is pressed.
+// The start screen also offers "Play the game" (and the Classic view has the same
+// button next to "Show everything as a list"): the 3D game (js/game/) and
+// Three.js (js/vendor/three.min.js) are loaded only when one is pressed, once.
 //
 // To add or unlock a stage, only the HTML changes: add a <section data-stage>
 // (with data-title and data-achievement) or remove its data-locked="true".
@@ -98,8 +99,10 @@
   game.className = "rm-game";
   game.innerHTML = `
     <div class="rm-toolbar">
+      <button type="button" class="btn btn-primary btn-small rm-toolbar-play">Play the game</button>
       <button type="button" class="btn btn-outline btn-small rm-view-toggle" aria-pressed="false">Show everything as a list</button>
     </div>
+    <p class="rm-game-status rm-toolbar-status" role="status" aria-live="polite"></p>
 
     <div class="rm-start">
       <div class="rm-start-bit">${BIT_SVG}</div>
@@ -170,7 +173,9 @@
   const toggleBtn = q(".rm-view-toggle");
   const startBtn = q(".rm-start-btn");
   const playBtn = q(".rm-play-game");
-  const gameStatus = q(".rm-game-status");
+  const gameStatus = q(".rm-start .rm-game-status");
+  const toolbarPlayBtn = q(".rm-toolbar-play");
+  const toolbarStatus = q(".rm-toolbar-status");
   const prevBtn = q(".rm-prev");
   const nextBtn = q(".rm-next");
   const bar = q(".rm-progress-bar");
@@ -402,35 +407,59 @@
     return { node, achievement: s.el.dataset.achievement || "" };
   }
 
-  // Show a message under the start buttons and offer the Classic view
-  function gameProblem(text) {
-    playBtn.disabled = false;
-    gameStatus.textContent = text;
-    startBtn.focus();
+  // Show a message under the button that was pressed and offer the Classic view
+  // (on the start screen, focus moves to its "Classic view" button)
+  function gameProblem(text, from) {
+    playBtn.disabled = toolbarPlayBtn.disabled = false;
+    const fromToolbar = from === toolbarPlayBtn;
+    (fromToolbar ? toolbarStatus : gameStatus).textContent = text;
+    (fromToolbar ? toolbarPlayBtn : startBtn).focus();
+  }
+
+  // While the game is open, the page behind it is inert (no focus, hidden from
+  // screen readers); it comes back when the game is closed in any way
+  function gameClosed() {
+    root.inert = false;
   }
 
   let gameLoading = false;
-  function playGame() {
-    if (gameLoading) return;
+  // "from" is the button that was pressed: focus returns to it after Quit
+  function playGame(from) {
+    if (gameLoading || (window.RoadmapGame && window.RoadmapGame.isOpen && window.RoadmapGame.isOpen())) return;
+    const status = from === toolbarPlayBtn ? toolbarStatus : gameStatus;
+    gameStatus.textContent = toolbarStatus.textContent = "";
     if (!hasWebGL()) {
-      gameProblem("The 3D game needs WebGL, which this browser does not support. You can use the Classic view instead.");
+      gameProblem("The 3D game needs WebGL, which this browser does not support. You can use the Classic view instead.", from);
       return;
     }
     gameLoading = true;
-    playBtn.disabled = true;
-    gameStatus.textContent = "Loading the game...";
+    playBtn.disabled = toolbarPlayBtn.disabled = true;
+    status.textContent = "Loading the game...";
     loadGame()
       .then(() => {
-        gameStatus.textContent = "";
-        playBtn.disabled = false;
+        status.textContent = "";
+        playBtn.disabled = toolbarPlayBtn.disabled = false;
         window.RoadmapGame.start({
           getStage: stageCopy,
-          onClassic: start,
-          returnFocus: playBtn,
+          onClassic: () => {
+            gameClosed();
+            // Open the Classic view, or return to the stage it was showing
+            if (!started) start();
+            else if (listMode) toggleBtn.focus();
+            else if (stages[current]) focusStage(stages[current]);
+          },
+          returnFocus: {
+            focus: () => {
+              gameClosed();
+              from.focus();
+            },
+          },
         });
+        if (window.RoadmapGame.isOpen()) root.inert = true;
       })
       .catch(() => {
-        gameProblem("The game could not be loaded. You can use the Classic view instead.");
+        gameClosed();
+        gameProblem("The game could not be loaded. You can use the Classic view instead.", from);
       })
       .finally(() => {
         gameLoading = false;
@@ -439,7 +468,8 @@
 
   // ---- 7. Controls ----
   startBtn.addEventListener("click", start);
-  playBtn.addEventListener("click", playGame);
+  playBtn.addEventListener("click", () => playGame(playBtn));
+  toolbarPlayBtn.addEventListener("click", () => playGame(toolbarPlayBtn));
   toggleBtn.addEventListener("click", () => setListMode(!listMode));
   prevBtn.addEventListener("click", () => goTo(nextOpen(current, -1)));
   nextBtn.addEventListener("click", () => goTo(nextOpen(current, 1)));
