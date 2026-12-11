@@ -44,7 +44,8 @@ Every page has the same navigation bar (Home, About, Projects, RoadMap, and a li
 │   └── vendor/
 │       └── three.min.js  # Three.js 0.149.0 (MIT license, see below)
 ├── images/
-│   ├── profile-placeholder.svg
+│   ├── profile.jpg       # My profile photo (Home hero and RoadMap Stage 1)
+│   ├── profile-placeholder.svg  # Old placeholder, no longer used
 │   ├── icpc/             # ICPC certificate images (Azerbaijan Qualification and Regional Contest)
 │   └── projects/         # Project images (project1.jpg, project2.jpg, project3.jpg)
 │       └── project-placeholder.svg
